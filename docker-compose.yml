@@ -1,0 +1,38 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports: ["6333:6333"]
+    volumes: [qdrant_data:/qdrant/storage]
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: app_db
+    ports: ["5432:5432"]
+    volumes: [pg_data:/var/lib/postgresql/data]
+
+  face-api:
+    build: ./backend
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      FACE_API_KEY: ${FACE_API_KEY:-}
+      CORS_ORIGINS: http://localhost:3000
+    ports: ["8000:8000"]
+    volumes:
+      - ./src/Data Base:/srv/dataset:ro
+    depends_on: [qdrant]
+
+  web:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/app_db
+      FACE_API_URL: http://face-api:8000
+      FACE_API_KEY: ${FACE_API_KEY:-}
+    ports: ["3000:3000"]
+    depends_on: [postgres, face-api]
+
+volumes:
+  qdrant_data:
+  pg_data:

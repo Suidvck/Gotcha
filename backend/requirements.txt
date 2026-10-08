@@ -1,0 +1,12 @@
+fastapi==0.115.*
+uvicorn[standard]==0.30.*
+python-multipart>=0.0.9
+pydantic>=2.7
+insightface==0.7.3
+onnxruntime>=1.18          # or onnxruntime-gpu for CUDA
+opencv-python-headless>=4.9
+numpy>=1.26,<2
+pillow>=10.3
+qdrant-client>=1.9
+requests>=2.32
+psycopg[binary]>=3.1       # optional PostgreSQL mirror
