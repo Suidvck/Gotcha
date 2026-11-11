@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { isLibraryRequestAuthorized } from "@/lib/library-auth";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -7,6 +8,9 @@ const MAX_BYTES = 50 * 1024 * 1024;
 
 export async function POST(req: NextRequest) {
   try {
+    if (!(await isLibraryRequestAuthorized(req))) {
+      return json({ ok: false, error: "กรุณายืนยันรหัสผ่านก่อนเพิ่มข้อมูล" }, 401);
+    }
     const form = await req.formData();
     const file = form.get("file");
 

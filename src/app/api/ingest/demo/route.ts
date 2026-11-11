@@ -8,12 +8,16 @@ import { faceEmbeddings, fbPhotos } from "@/db/schema";
 import { DEMO_DIMS, DEMO_MODEL, embedImageDemo } from "@/lib/demo-engine";
 import { DEMO_PAGE_ID, DEMO_PHOTOS } from "@/lib/demo-photos";
 import { and, eq } from "drizzle-orm";
+import { isLibraryRequestAuthorized } from "@/lib/library-auth";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export const maxDuration = 120;
 
-export async function POST() {
+export async function POST(req: Request) {
+  if (!(await isLibraryRequestAuthorized(req))) {
+    return Response.json({ ok: false, error: "กรุณายืนยันรหัสผ่านก่อนเพิ่มข้อมูล" }, { status: 401 });
+  }
   if (!db) {
     return Response.json(
       { ok: false, error: "Demo ingestion ต้องตั้งค่า DATABASE_URL (PostgreSQL)" },

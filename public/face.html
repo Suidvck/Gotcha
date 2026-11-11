@@ -3,37 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#04070d">
+<meta name="theme-color" content="#05070b">
 <title>Gotcha — Face Search</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   :root {
-    --black: #04070d;
-    --ink: #080d18;
+    --bg: #05070b;
+    --surface: #0b101b;
+    --surface-2: #0f1625;
+    --border: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.16);
     --white: #ffffff;
-    --blue: #3b82f6;
-    --blue-deep: #1d4ed8;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --dim: #64748b;
+    --blue: #2563eb;
+    --blue-bright: #3b82f6;
     --ice: #38bdf8;
-    --ice-soft: #93c5fd;
-    --panel: linear-gradient(155deg, rgba(255,255,255,0.085) 0%, rgba(12,20,38,0.74) 48%, rgba(5,9,18,0.86) 100%);
-    --glass-border: rgba(255,255,255,0.18);
-    --glass-border-blue: rgba(56,189,248,0.34);
-    --text-muted: #94a3b8;
+    --ice-soft: #bae6fd;
   }
   html { height: 100%; scroll-behavior: smooth; }
   body {
     margin: 0;
-    color: #f8fafc;
+    color: var(--text);
     font-family: 'Inter', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     -webkit-text-size-adjust: 100%;
     background:
-      radial-gradient(1000px 560px at 8% -8%, rgba(59,130,246,0.22), transparent 60%),
-      radial-gradient(820px 520px at 96% 4%, rgba(56,189,248,0.16), transparent 56%),
-      radial-gradient(760px 540px at 50% 108%, rgba(255,255,255,0.07), transparent 60%),
-      var(--black);
+      radial-gradient(960px 440px at 50% -12%, rgba(37, 99, 235, 0.22), transparent 70%),
+      radial-gradient(640px 360px at 85% 6%, rgba(56, 189, 248, 0.10), transparent 65%),
+      var(--bg);
     background-attachment: fixed;
     min-height: 100vh;
     min-height: 100dvh;
@@ -41,370 +42,174 @@
   }
 
   .wrap {
-    max-width: 1100px;
+    max-width: 1080px;
     margin: 0 auto;
-    padding: 20px 16px calc(72px + env(safe-area-inset-bottom));
+    padding: 0 20px calc(72px + env(safe-area-inset-bottom));
   }
 
-  /* ─────────────────────────────────────────────────────────────
-     LIQUID GLASS HERO STAGE (powered by @ybouane/liquidglass)
-     Direct children of #hero-root are captured / refracted.
-     ───────────────────────────────────────────────────────────── */
-  #hero-root {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    grid-template-rows: auto auto auto;
-    grid-template-areas:
-      "brand nav"
-      "copy  copy"
-      "bar   bar";
-    gap: 24px 16px;
-    padding: 26px 26px 28px;
-    margin-bottom: 24px;
-    border-radius: 28px;
-    border: 1px solid rgba(255,255,255,0.14);
-    box-shadow: 0 30px 80px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.16);
-    overflow: hidden;
-    background: #050912;
+  /* ── Top Navigation ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 0 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   }
-
-  .hero-bg-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-    z-index: 0;
-    pointer-events: none;
-  }
-
-  /* Fallback CSS Liquid Glass before WebGL init or when WebGL unavailable */
-  .lg-glass {
-    position: relative;
-    background: linear-gradient(145deg, rgba(255,255,255,0.14), rgba(59,130,246,0.08) 55%, rgba(6,12,24,0.52));
-    border: 1px solid rgba(255,255,255,0.24);
-    box-shadow:
-      0 14px 36px rgba(0,0,0,0.45),
-      inset 0 1px 0 rgba(255,255,255,0.34),
-      inset 0 -1px 0 rgba(56,189,248,0.14);
-    -webkit-backdrop-filter: blur(18px) saturate(145%);
-    backdrop-filter: blur(18px) saturate(145%);
-    transition: transform .18s ease, border-color .2s ease;
-  }
-  /* Once @ybouane/liquidglass WebGL shader attaches, strip CSS blur/bg so
-     the real GLSL refraction, Fresnel, chromatic aberration & shadow shine. */
-  #hero-root.lg-ready .lg-glass {
-    background: transparent;
-    border-color: transparent;
-    box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  .lg-label {
-    position: relative;
-    z-index: 2;
-    pointer-events: none;
-  }
-
-  #lg-brand {
-    grid-area: brand;
-    justify-self: start;
-    align-self: center;
-    z-index: 3;
-    border-radius: 26px;
-    padding: 10px 18px 10px 12px;
-  }
-  #lg-brand .lg-label {
+  .brand {
     display: flex;
     align-items: center;
     gap: 12px;
+    text-decoration: none;
+    color: var(--white);
   }
-  .logo-mark {
-    width: 44px;
-    height: 44px;
-    border-radius: 15px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 22px;
-    font-weight: 900;
-    color: #ffffff;
-    background: linear-gradient(135deg, #60a5fa 0%, #2563eb 55%, #0f172a 100%);
-    border: 1px solid rgba(255,255,255,0.35);
-    box-shadow: 0 8px 22px rgba(37,99,235,0.48), inset 0 1px 0 rgba(255,255,255,0.5);
+  .logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--white);
+    background: linear-gradient(145deg, #3b82f6 0%, #1d4ed8 100%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     flex-shrink: 0;
   }
-  .brand-text h1 {
-    margin: 0;
-    font-size: 21px;
+  .brand-name {
+    font-size: 18px;
     font-weight: 800;
     letter-spacing: -0.02em;
-    color: #ffffff;
-    text-shadow: 0 2px 12px rgba(0,0,0,0.55);
+    line-height: 1.1;
   }
-  .brand-text p {
-    margin: 1px 0 0;
+  .brand-sub {
+    display: block;
     font-size: 11.5px;
-    color: #cbd5e1;
     font-weight: 500;
+    color: var(--muted);
+    margin-top: 2px;
   }
-
-  .hero-nav-group {
-    grid-area: nav;
-    justify-self: end;
-    align-self: center;
-    display: contents;
-  }
-  #lg-nav-lib,
-  #lg-nav-arch {
-    z-index: 3;
-    border-radius: 22px;
-    padding: 11px 18px;
-    color: #ffffff;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    white-space: nowrap;
-  }
-  .hero-nav-row {
-    grid-area: nav;
-    justify-self: end;
-    align-self: center;
+  .nav {
     display: flex;
-    gap: 10px;
-    z-index: 3;
+    align-items: center;
+    gap: 8px;
   }
-  #lg-nav-lib {
-    grid-area: nav;
-    justify-self: end;
-    align-self: center;
-    margin-right: 156px;
-  }
-  #lg-nav-arch {
-    grid-area: nav;
-    justify-self: end;
-    align-self: center;
-  }
-  #lg-nav-lib .lg-label,
-  #lg-nav-arch .lg-label {
+  .nav a {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    text-shadow: 0 1px 8px rgba(0,0,0,0.65);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #e2e8f0;
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    transition: border-color .18s, background .18s, color .18s;
   }
+  .nav a:hover {
+    color: var(--white);
+    background: rgba(59, 130, 246, 0.14);
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+  .nav svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; }
 
-  .hero-copy {
-    grid-area: copy;
-    position: relative;
-    z-index: 1;
+  /* ── Compact Hero Header ── */
+  .hero {
     text-align: center;
-    padding: 18px 12px 12px;
-    pointer-events: none;
+    padding: 36px 8px 26px;
+    max-width: 680px;
+    margin: 0 auto;
   }
-  .hero-eyebrow {
+  .pill-tag {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 5px 14px;
+    padding: 5px 13px;
     border-radius: 999px;
     font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
+    font-weight: 600;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #e0f2fe;
-    background: rgba(15,23,42,0.58);
-    border: 1px solid rgba(56,189,248,0.4);
+    color: var(--ice-soft);
+    background: rgba(37, 99, 235, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.28);
     margin-bottom: 14px;
   }
-  .hero-eyebrow i {
+  .pill-tag i {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #38bdf8;
-    box-shadow: 0 0 10px #38bdf8;
+    background: var(--ice);
+    box-shadow: 0 0 8px var(--ice);
   }
-  .hero-copy h2 {
+  .hero h1 {
     margin: 0;
-    font-size: clamp(28px, 4.4vw, 44px);
+    font-size: clamp(28px, 4.5vw, 42px);
     font-weight: 800;
-    line-height: 1.15;
     letter-spacing: -0.03em;
-    color: #ffffff;
-    text-shadow: 0 6px 28px rgba(0,0,0,0.65);
+    line-height: 1.15;
+    color: var(--white);
   }
-  .hero-copy h2 span {
+  .hero h1 span {
     background: linear-gradient(90deg, #ffffff 0%, #93c5fd 48%, #38bdf8 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
-  .hero-copy p {
+  .hero p {
     margin: 12px auto 0;
-    max-width: 600px;
     font-size: 14.5px;
     line-height: 1.6;
-    color: #dbeafe;
-    text-shadow: 0 2px 14px rgba(0,0,0,0.75);
+    color: var(--muted);
   }
 
-  /* Draggable WebGL glass dome lens & floating engine pill */
-  #lg-magnifier {
-    position: absolute;
-    width: 68px;
-    height: 68px;
-    right: 12%;
-    top: 44%;
-    z-index: 4;
-    border-radius: 50%;
-    cursor: grab;
-    display: flex;
+  /* ── Offline Banner ── */
+  .banner {
+    display: none;
     align-items: center;
-    justify-content: center;
-  }
-  #lg-magnifier:active { cursor: grabbing; }
-  #lg-magnifier .lg-label {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: rgba(255,255,255,0.78);
-    text-shadow: 0 1px 6px rgba(0,0,0,0.7);
-  }
-
-  #lg-pill-engine {
-    position: absolute;
-    left: 28px;
-    bottom: 28px;
-    z-index: 4;
-    padding: 10px 16px;
-    border-radius: 26px;
-    color: #ffffff;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: grab;
-  }
-  #lg-pill-engine:active { cursor: grabbing; }
-  #lg-pill-engine .lg-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    text-shadow: 0 1px 6px rgba(0,0,0,0.65);
-  }
-  .dot-ice {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #38bdf8;
-    box-shadow: 0 0 10px #38bdf8;
-  }
-
-  /* Bottom bar inside #hero-root: theme backdrop tabs + quick scroll CTA */
-  .hero-bottom-spacer {
-    grid-area: bar;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 54px;
-    z-index: 2;
-  }
-  .hero-tabs {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    align-items: center;
-    justify-items: stretch;
-    border-radius: 18px;
-    background: rgba(4, 7, 13, 0.52);
-    border: 1px solid rgba(255,255,255,0.14);
-    padding: 2px;
-    z-index: 3;
-  }
-  .hero-tab {
-    background: transparent;
-    border: 0;
-    color: rgba(255,255,255,0.82);
-    font-family: inherit;
-    font-size: 12.5px;
+    gap: 12px;
+    max-width: 740px;
+    margin: 0 auto 18px;
+    padding: 13px 16px;
+    border-radius: 14px;
+    font-size: 13.5px;
     font-weight: 600;
-    padding: 11px 18px;
-    border-radius: 15px;
-    cursor: pointer;
-    transition: color .2s ease, background .2s ease;
-    white-space: nowrap;
+    background: rgba(30, 58, 138, 0.26);
+    border: 1px solid rgba(96, 165, 250, 0.42);
+    color: #dbeafe;
   }
-  .hero-tab:hover { color: #ffffff; }
-  #hero-root:not(.lg-ready) .hero-tab.is-active {
-    background: rgba(59,130,246,0.28);
-    color: #ffffff;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+  .banner.show { display: flex; }
+  .banner .dot {
+    flex: 0 0 auto;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--ice);
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.8);
+    animation: pulse 1.6s infinite;
   }
-
-  #lg-tab-indicator {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 0;
-    height: 0;
-    z-index: 5;
-    pointer-events: none;
-    transform: translate(-9999px, -9999px);
-    transition: transform 0.42s cubic-bezier(0.65, 0, 0.35, 1);
-    will-change: transform;
-    border-radius: 16px;
+  .banner b { color: var(--white); margin-right: 4px; }
+  @keyframes pulse {
+    70% { box-shadow: 0 0 0 9px rgba(56, 189, 248, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
   }
 
-  #lg-pill-cta {
-    position: absolute;
-    right: 28px;
-    bottom: 28px;
-    z-index: 4;
-    padding: 10px 18px;
-    border-radius: 26px;
-    color: #ffffff;
-    font-size: 12.5px;
-    font-weight: 700;
-    text-decoration: none;
-  }
-  #lg-pill-cta .lg-label {
-    text-shadow: 0 1px 8px rgba(0,0,0,0.65);
-  }
-
-  .hero-fps {
-    position: absolute;
-    left: 28px;
-    top: 90px;
-    z-index: 3;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: rgba(4, 7, 13, 0.56);
-    border: 1px solid rgba(56,189,248,0.28);
-    color: #7dd3fc;
-    font-size: 11px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity .3s ease;
-  }
-  #hero-root.lg-ready .hero-fps { opacity: 1; }
-
-  /* ─────────────────────────────────────────────────────────────
-     MAIN SEARCH WORKSPACE (Liquid Glass Black / White / Blue)
-     ───────────────────────────────────────────────────────────── */
+  /* ── Main Search Panel ── */
   .panel {
     position: relative;
-    background: var(--panel);
-    border: 1px solid var(--glass-border);
-    border-radius: 26px;
+    max-width: 740px;
+    margin: 0 auto 28px;
+    background: linear-gradient(180deg, rgba(15, 22, 37, 0.92) 0%, rgba(9, 13, 22, 0.96) 100%);
+    border: 1px solid var(--border);
+    border-radius: 24px;
     padding: 22px;
-    margin-bottom: 22px;
     box-shadow:
-      0 26px 70px rgba(0,0,0,0.58),
-      0 0 0 1px rgba(56,189,248,0.08),
-      inset 0 1px 0 rgba(255,255,255,0.24);
-    -webkit-backdrop-filter: blur(22px) saturate(145%);
-    backdrop-filter: blur(22px) saturate(145%);
+      0 28px 70px rgba(0, 0, 0, 0.6),
+      0 0 0 1px rgba(59, 130, 246, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
 
   .drop {
@@ -412,38 +217,38 @@
     width: 100%;
     cursor: pointer;
     text-align: center;
-    border: 1.5px dashed rgba(255,255,255,0.24);
-    border-radius: 20px;
-    padding: 28px 18px;
-    background: linear-gradient(180deg, rgba(255,255,255,0.055), rgba(59,130,246,0.03));
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
-    transition: border-color .2s, background .2s, transform .15s, box-shadow .2s;
+    border: 1.5px dashed rgba(148, 163, 184, 0.28);
+    border-radius: 18px;
+    padding: 32px 18px;
+    background: rgba(5, 7, 11, 0.55);
+    transition: border-color .18s, background .18s, transform .15s, box-shadow .18s;
   }
   .drop:hover {
-    border-color: rgba(56,189,248,0.65);
-    background: linear-gradient(180deg, rgba(56,189,248,0.09), rgba(59,130,246,0.04));
+    border-color: rgba(56, 189, 248, 0.6);
+    background: rgba(37, 99, 235, 0.06);
   }
   .drop.drag {
     border-color: var(--ice);
-    background: rgba(56,189,248,0.14);
-    box-shadow: 0 0 0 4px rgba(56,189,248,0.16), inset 0 1px 0 rgba(255,255,255,0.3);
-    transform: scale(1.005);
+    background: rgba(56, 189, 248, 0.1);
+    box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.14);
+    transform: scale(1.004);
   }
   .drop .cam {
-    width: 64px;
-    height: 64px;
-    margin: 0 auto 12px;
-    border-radius: 20px;
-    font-size: 30px;
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 14px;
+    border-radius: 16px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(145deg, rgba(59,130,246,0.28), rgba(255,255,255,0.08));
-    border: 1px solid rgba(147,197,253,0.35);
-    box-shadow: 0 10px 26px rgba(37,99,235,0.28), inset 0 1px 0 rgba(255,255,255,0.35);
+    color: var(--ice-soft);
+    background: linear-gradient(145deg, rgba(59, 130, 246, 0.24), rgba(15, 23, 42, 0.8));
+    border: 1px solid rgba(147, 197, 253, 0.32);
+    box-shadow: 0 10px 26px rgba(37, 99, 235, 0.22);
   }
-  .drop .t1 { font-weight: 700; font-size: 17px; color: #ffffff; }
-  .drop .t2 { margin-top: 5px; font-size: 13px; color: var(--text-muted); }
+  .drop .cam svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+  .drop .t1 { font-weight: 700; font-size: 16.5px; color: var(--white); }
+  .drop .t2 { margin-top: 5px; font-size: 13px; color: var(--muted); }
   .drop input[type=file] { display: none; }
 
   .cameraBtn {
@@ -452,39 +257,39 @@
     justify-content: center;
     gap: 8px;
     margin-top: 12px;
-    padding: 14px 14px;
-    font-size: 15px;
-    font-weight: 700;
+    padding: 13px 14px;
+    font-size: 14.5px;
+    font-weight: 600;
     cursor: pointer;
     text-align: center;
-    color: #ffffff;
-    border-radius: 15px;
+    color: var(--white);
+    border-radius: 14px;
     touch-action: manipulation;
-    background: linear-gradient(135deg, rgba(255,255,255,0.11), rgba(59,130,246,0.16));
-    border: 1px solid rgba(147,197,253,0.36);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
-    transition: transform .12s, background .2s, border-color .2s;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid var(--border-strong);
+    transition: background .18s, border-color .18s, transform .12s;
   }
   .cameraBtn:hover {
-    background: linear-gradient(135deg, rgba(255,255,255,0.16), rgba(59,130,246,0.26));
-    border-color: rgba(56,189,248,0.65);
+    background: rgba(59, 130, 246, 0.14);
+    border-color: rgba(56, 189, 248, 0.5);
   }
-  .cameraBtn:active { transform: scale(0.985); }
+  .cameraBtn:active { transform: scale(0.99); }
+  .cameraBtn svg { width: 17px; height: 17px; stroke: var(--ice); fill: none; stroke-width: 2; }
   #camera { display: none; }
 
   #previewWrap { position: relative; margin-top: 18px; display: none; text-align: center; }
   #preview {
     max-width: 100%;
-    max-height: 380px;
-    border-radius: 18px;
-    border: 1px solid rgba(255,255,255,0.2);
-    box-shadow: 0 20px 54px rgba(0,0,0,0.65);
+    max-height: 360px;
+    border-radius: 16px;
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
   }
   #previewWrap .scan {
     display: none;
     position: absolute;
     inset: 0;
-    border-radius: 18px;
+    border-radius: 16px;
     overflow: hidden;
     pointer-events: none;
   }
@@ -496,171 +301,151 @@
     right: -10%;
     top: -30%;
     height: 30%;
-    background: linear-gradient(180deg, transparent, rgba(56,189,248,0.65), rgba(255,255,255,0.4), transparent);
+    background: linear-gradient(180deg, transparent, rgba(56, 189, 248, 0.6), rgba(255, 255, 255, 0.35), transparent);
     animation: scan 1.45s linear infinite;
   }
   @keyframes scan { 0% { top: -30%; } 100% { top: 100%; } }
 
-  .controls { margin-top: 20px; }
+  .controls {
+    margin-top: 18px;
+    padding: 14px 16px 12px;
+    border-radius: 16px;
+    background: rgba(5, 7, 11, 0.52);
+    border: 1px solid var(--border);
+  }
   .slabel {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     font-size: 13px;
+    font-weight: 500;
     color: #cbd5e1;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
   .val {
     color: var(--ice);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 700;
   }
-  .val small { color: #64748b; font-size: 11px; font-weight: 500; }
+  .val small { color: var(--dim); font-size: 11px; font-weight: 500; }
 
   input[type=range] {
     -webkit-appearance: none;
     appearance: none;
     width: 100%;
-    height: 44px;
+    height: 38px;
     background: transparent;
     margin: 0;
     touch-action: pan-y;
   }
   input[type=range]::-webkit-slider-runnable-track {
-    height: 10px;
+    height: 8px;
     border-radius: 999px;
-    background: linear-gradient(to right, var(--blue) 0%, var(--ice) var(--fill,28%), rgba(255,255,255,0.14) var(--fill,28%));
-    box-shadow: inset 0 1px 2px rgba(0,0,0,0.4);
+    background: linear-gradient(to right, var(--blue) 0%, var(--ice) var(--fill,28%), rgba(255,255,255,0.12) var(--fill,28%));
   }
   input[type=range]::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
     margin-top: -8px;
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #ffffff, #bae6fd 58%, #3b82f6);
-    border: 2px solid #ffffff;
-    box-shadow: 0 4px 14px rgba(56,189,248,0.55);
+    background: var(--white);
+    border: 3px solid var(--blue-bright);
+    box-shadow: 0 3px 12px rgba(56, 189, 248, 0.5);
     cursor: pointer;
   }
   input[type=range]::-moz-range-track {
-    height: 10px;
+    height: 8px;
     border-radius: 999px;
-    background: rgba(255,255,255,0.14);
+    background: rgba(255, 255, 255, 0.12);
   }
   input[type=range]::-moz-range-progress {
-    height: 10px;
+    height: 8px;
     border-radius: 999px;
     background: linear-gradient(90deg, var(--blue), var(--ice));
   }
   input[type=range]::-moz-range-thumb {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
-    border: 2px solid #ffffff;
-    background: #93c5fd;
-    box-shadow: 0 4px 14px rgba(56,189,248,0.55);
+    border: 3px solid var(--blue-bright);
+    background: var(--white);
+    box-shadow: 0 3px 12px rgba(56, 189, 248, 0.5);
     cursor: pointer;
+  }
+  .range-hints {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--dim);
+    margin-top: 2px;
   }
 
   button.search {
     position: relative;
     width: 100%;
-    min-height: 54px;
-    margin-top: 18px;
-    padding: 16px;
-    font-size: 16.5px;
-    font-weight: 800;
+    min-height: 52px;
+    margin-top: 16px;
+    padding: 14px 18px;
+    font-size: 15.5px;
+    font-weight: 700;
     touch-action: manipulation;
-    color: #ffffff;
-    border: 1px solid rgba(191,219,254,0.45);
-    border-radius: 16px;
+    color: var(--white);
+    border: 1px solid rgba(147, 197, 253, 0.35);
+    border-radius: 14px;
     cursor: pointer;
-    background: linear-gradient(135deg, #60a5fa 0%, #2563eb 52%, #1d4ed8 100%);
-    box-shadow:
-      0 14px 36px rgba(37,99,235,0.42),
-      inset 0 1px 0 rgba(255,255,255,0.45);
-    transition: transform .12s, filter .2s, opacity .2s;
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    box-shadow: 0 12px 30px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    transition: transform .12s, filter .18s, opacity .18s;
   }
   button.search:hover { filter: brightness(1.08); }
   button.search:active { transform: translateY(1px) scale(0.997); }
   button.search:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; }
   button.search .spin {
     display: none;
-    width: 17px;
-    height: 17px;
+    width: 16px;
+    height: 16px;
     margin-right: 9px;
     vertical-align: -3px;
-    border: 2px solid rgba(255,255,255,0.35);
-    border-top-color: #ffffff;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: var(--white);
     border-radius: 50%;
     animation: spin .7s linear infinite;
   }
   button.search.busy .spin { display: inline-block; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  .status { margin-top: 12px; font-size: 13.5px; color: var(--text-muted); min-height: 20px; text-align: center; }
+  .status { margin-top: 12px; font-size: 13px; color: var(--muted); min-height: 19px; text-align: center; }
   .error {
     display: none;
     margin-top: 14px;
-    padding: 13px 15px;
-    border-radius: 14px;
-    font-size: 14px;
-    background: rgba(15,23,42,0.85);
-    border: 1px solid rgba(96,165,250,0.48);
+    padding: 12px 15px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    background: rgba(30, 58, 138, 0.24);
+    border: 1px solid rgba(96, 165, 250, 0.45);
     color: #e0f2fe;
   }
 
-  .banner {
-    display: none;
-    align-items: center;
-    gap: 12px;
-    margin: 0 0 20px;
-    padding: 14px 16px;
-    border-radius: 16px;
-    font-size: 14px;
-    font-weight: 600;
-    background: linear-gradient(135deg, rgba(30,58,138,0.36), rgba(15,23,42,0.72));
-    border: 1px solid rgba(96,165,250,0.45);
-    color: #dbeafe;
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
-  }
-  .banner.show { display: flex; }
-  .banner .dot {
-    flex: 0 0 auto;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #38bdf8;
-    box-shadow: 0 0 0 0 rgba(56,189,248,0.85);
-    animation: pulse 1.6s infinite;
-  }
-  .banner b { color: #ffffff; margin-right: 4px; }
-  @keyframes pulse {
-    70% { box-shadow: 0 0 0 10px rgba(56,189,248,0); }
-    100% { box-shadow: 0 0 0 0 rgba(56,189,248,0); }
-  }
-
+  /* ── Summary & Results Grid ── */
   .summary {
     display: none;
-    margin: 6px 2px 14px;
-    font-size: 13px;
-    color: var(--text-muted);
+    margin: 4px 2px 16px;
+    font-size: 13.5px;
+    color: var(--muted);
   }
-  .summary b { color: #ffffff; }
+  .summary b { color: var(--white); }
   .summary .pill {
     display: inline-block;
-    margin-left: 6px;
+    margin-left: 8px;
     padding: 2px 9px;
     border-radius: 999px;
     font-size: 11px;
-    color: #e0f2fe;
-    background: rgba(56,189,248,0.16);
-    border: 1px solid rgba(56,189,248,0.4);
+    color: var(--ice-soft);
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.32);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
@@ -671,47 +456,46 @@
   .card {
     position: relative;
     overflow: hidden;
-    border-radius: 20px;
-    background: linear-gradient(160deg, rgba(255,255,255,0.07), rgba(10,16,30,0.86));
-    border: 1px solid rgba(255,255,255,0.14);
-    box-shadow: 0 16px 38px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.16);
-    animation: rise .45s both;
+    border-radius: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    animation: rise .4s both;
     transition: transform .18s, border-color .18s, box-shadow .18s;
   }
   .card:hover {
     transform: translateY(-3px);
-    border-color: rgba(56,189,248,0.58);
-    box-shadow: 0 22px 46px rgba(0,0,0,0.6), 0 0 24px rgba(59,130,246,0.16);
+    border-color: rgba(59, 130, 246, 0.6);
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6), 0 0 20px rgba(37, 99, 235, 0.18);
   }
   .card:active { transform: scale(0.985); }
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
   .card .imgBox { position: relative; aspect-ratio: 4 / 5; background: #000; cursor: zoom-in; }
   .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .badge {
     position: absolute;
-    top: 8px;
-    right: 8px;
+    top: 9px;
+    right: 9px;
     font-size: 11px;
-    font-weight: 800;
+    font-weight: 700;
     padding: 4px 10px;
     border-radius: 999px;
-    color: #04070d;
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    color: #05070b;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
   }
   .badge.green { background: linear-gradient(135deg, #ffffff 0%, #7dd3fc 55%, #38bdf8 100%); }
   .badge.gold { background: linear-gradient(135deg, #ffffff 0%, #bfdbfe 100%); }
-  .badge.grey { background: rgba(226,232,240,0.88); }
+  .badge.grey { background: rgba(226, 232, 240, 0.9); }
 
   .body { padding: 11px; }
   .cap { font-size: 12px; color: #e2e8f0; margin: 0 0 9px; height: 32px; overflow: hidden; }
-  .bar { height: 6px; background: rgba(255,255,255,0.10); border-radius: 999px; overflow: hidden; }
+  .bar { height: 5px; background: rgba(255, 255, 255, 0.1); border-radius: 999px; overflow: hidden; }
   .bar > i { display: block; height: 100%; width: 0; border-radius: 999px; transition: width .6s ease; }
-  .bar > i.green { background: linear-gradient(90deg, #3b82f6, #38bdf8, #ffffff); }
+  .bar > i.green { background: linear-gradient(90deg, var(--blue), var(--ice), var(--white)); }
   .bar > i.gold { background: linear-gradient(90deg, #60a5fa, #e0f2fe); }
-  .bar > i.grey { background: #94a3b8; }
-  .meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-top: 8px; }
+  .bar > i.grey { background: #64748b; }
+  .meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 8px; }
   .meta .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   a.open {
     display: block;
@@ -719,135 +503,104 @@
     margin-top: 10px;
     padding: 9px;
     font-size: 12px;
-    font-weight: 700;
-    color: #e0f2fe;
+    font-weight: 600;
+    color: var(--white);
     text-decoration: none;
-    border-radius: 11px;
-    background: linear-gradient(135deg, rgba(59,130,246,0.22), rgba(255,255,255,0.08));
-    border: 1px solid rgba(147,197,253,0.38);
+    border-radius: 10px;
+    background: rgba(59, 130, 246, 0.14);
+    border: 1px solid rgba(96, 165, 250, 0.34);
     touch-action: manipulation;
-    transition: transform .12s, background .2s, border-color .2s;
+    transition: transform .12s, background .18s, border-color .18s;
   }
   a.open:hover {
-    background: linear-gradient(135deg, rgba(56,189,248,0.3), rgba(255,255,255,0.14));
-    border-color: rgba(56,189,248,0.7);
+    background: rgba(59, 130, 246, 0.26);
+    border-color: rgba(56, 189, 248, 0.65);
   }
   a.open:active { transform: scale(0.98); }
 
   .skeleton .sk {
-    border-radius: 20px;
+    border-radius: 18px;
     aspect-ratio: 4 / 5;
-    border: 1px solid rgba(255,255,255,0.12);
+    border: 1px solid var(--border);
     position: relative;
     overflow: hidden;
-    background: rgba(255,255,255,0.04);
+    background: rgba(255, 255, 255, 0.03);
   }
   .skeleton .sk::after {
     content: "";
     position: absolute;
     inset: 0;
     transform: translateX(-100%);
-    background: linear-gradient(90deg, transparent, rgba(147,197,253,0.12), transparent);
+    background: linear-gradient(90deg, transparent, rgba(147, 197, 253, 0.1), transparent);
     animation: shimmer 1.3s infinite;
   }
   @keyframes shimmer { 100% { transform: translateX(100%); } }
 
-  /* Lightbox */
+  /* ── Lightbox ── */
   #lightbox {
     display: none;
     position: fixed;
     inset: 0;
     z-index: 90;
     padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
-    background: rgba(3,6,12,0.92);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    background: rgba(3, 5, 9, 0.94);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
   }
   #lightbox.show { display: flex; flex-direction: column; align-items: center; justify-content: center; }
   #lightbox img {
     max-width: 92vw;
     max-height: 76vh;
-    border-radius: 16px;
-    border: 1px solid rgba(255,255,255,0.18);
-    box-shadow: 0 30px 80px rgba(0,0,0,0.75);
+    border-radius: 14px;
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75);
   }
   #lightbox .lbmeta { max-width: 92vw; margin-top: 16px; text-align: center; }
   #lightbox .lbcap { color: #f1f5f9; font-size: 14px; margin: 0 0 12px; }
   #lightbox .row { display: flex; gap: 10px; justify-content: center; }
   #lightbox a, #lightbox button {
-    padding: 11px 18px;
+    padding: 10px 18px;
     border-radius: 12px;
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
-    color: #ffffff;
-    background: rgba(255,255,255,0.12);
-    border: 1px solid rgba(255,255,255,0.22);
+    color: var(--white);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--border-strong);
     text-decoration: none;
   }
   #lightbox a {
-    background: linear-gradient(135deg, #60a5fa, #2563eb);
-    border-color: rgba(191,219,254,0.45);
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    border-color: rgba(147, 197, 253, 0.45);
   }
   #lightbox button { touch-action: manipulation; }
 
-  @media (max-width: 760px) {
-    #hero-root {
-      grid-template-columns: 1fr;
-      grid-template-areas:
-        "brand"
-        "nav"
-        "copy"
-        "bar";
-      gap: 14px;
-      padding: 18px 16px 20px;
-      border-radius: 22px;
-    }
-    #lg-brand { justify-self: start; }
-    #lg-nav-lib {
-      grid-area: nav;
-      justify-self: start;
-      margin-right: 0;
-    }
-    #lg-nav-arch {
-      grid-area: nav;
-      justify-self: start;
-      margin-left: 118px;
-    }
-    #lg-magnifier,
-    #lg-pill-engine,
-    #lg-pill-cta { display: none; }
-    .hero-fps { display: none; }
-    .hero-copy { padding: 8px 4px 4px; }
-    .hero-tabs { width: 100%; }
-    .hero-tab { padding: 10px 8px; font-size: 11.5px; }
-  }
-
   @media (max-width: 640px) {
-    .wrap { padding: 12px 12px calc(48px + env(safe-area-inset-bottom)); }
-    .logo-mark { width: 38px; height: 38px; border-radius: 12px; font-size: 19px; }
-    .brand-text h1 { font-size: 18px; }
-    .brand-text p { font-size: 11px; }
-    .panel { padding: 16px; border-radius: 20px; -webkit-backdrop-filter: none; backdrop-filter: none; }
-    .drop { padding: 22px 14px; }
-    .drop .cam { width: 56px; height: 56px; font-size: 26px; }
+    .wrap { padding: 0 14px calc(48px + env(safe-area-inset-bottom)); }
+    .topbar { padding: 14px 0; }
+    .logo { width: 36px; height: 36px; border-radius: 10px; font-size: 18px; }
+    .brand-name { font-size: 16px; }
+    .brand-sub { font-size: 10.5px; }
+    .nav a { padding: 7px 11px; font-size: 12px; }
+    .hero { padding: 22px 4px 18px; }
+    .panel { padding: 16px; border-radius: 20px; }
+    .drop { padding: 24px 14px; }
     .grid { gap: 11px; }
     button.search { position: sticky; bottom: 10px; z-index: 30; }
     .summary {
       position: sticky;
       top: 0;
       z-index: 25;
-      padding: 8px 10px;
+      padding: 8px 12px;
       margin: 0 0 12px;
-      background: rgba(4,7,13,0.88);
-      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(5, 7, 11, 0.9);
+      border: 1px solid var(--border);
       border-radius: 12px;
       -webkit-backdrop-filter: blur(8px);
       backdrop-filter: blur(8px);
     }
     .cap { height: auto; max-height: 34px; }
   }
-
   @media (prefers-reduced-motion: reduce) {
     * { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
     html { scroll-behavior: auto; }
@@ -856,56 +609,27 @@
 </head>
 <body>
 <div class="wrap">
-  <!-- LiquidGlass WebGL Stage: background canvas + direct-child glass elements -->
-  <section id="hero-root" aria-label="Gotcha Liquid Glass Hero">
-    <canvas id="lg-backdrop" class="hero-bg-canvas" aria-hidden="true"></canvas>
-
-    <div id="lg-brand" class="lg-glass">
-      <div class="lg-label">
-        <div class="logo-mark">G</div>
-        <div class="brand-text">
-          <h1>Gotcha</h1>
-          <p>Liquid Glass · Face Search</p>
-        </div>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <div class="logo">G</div>
+      <div>
+        <span class="brand-name">Gotcha</span>
+        <span class="brand-sub">Face Recognition Search</span>
       </div>
-    </div>
-
-    <a id="lg-nav-lib" class="lg-glass" href="/library">
-      <span class="lg-label">คลังรูป</span>
     </a>
+    <nav class="nav" aria-label="เมนูหลัก">
+      <a href="/library">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        คลังรูป
+      </a>
+      <a href="/architecture">สถาปัตยกรรม</a>
+    </nav>
+  </header>
 
-    <a id="lg-nav-arch" class="lg-glass" href="/architecture">
-      <span class="lg-label">สถาปัตยกรรม</span>
-    </a>
-
-    <div class="hero-copy">
-      <span class="hero-eyebrow"><i></i> AI FACE RECOGNITION</span>
-      <h2>ค้นหารูปของคุณจาก<span>คลังภาพ</span></h2>
-      <p>อัปโหลดหรือถ่ายภาพใบหน้า ระบบสกัด ArcFace 512-d embedding แล้วจับคู่กับคลัง Facebook Page ทันที</p>
-    </div>
-
-    <div id="lg-magnifier" class="lg-glass" title="ลากเลนส์เพื่อดูการหักเหแสง LiquidGlass">
-      <span class="lg-label">LENS</span>
-    </div>
-
-    <div id="lg-pill-engine" class="lg-glass" title="ลากได้">
-      <span class="lg-label"><i class="dot-ice"></i> ArcFace 512-d · Qdrant</span>
-    </div>
-
-    <a id="lg-pill-cta" class="lg-glass" href="#searchForm">
-      <span class="lg-label">เริ่มค้นหา ↓</span>
-    </a>
-
-    <div class="hero-bottom-spacer">
-      <div class="hero-tabs" id="lg-tabs" role="tablist" aria-label="ธีมพื้นหลัง Liquid Glass">
-        <button type="button" class="hero-tab is-active" data-theme="obsidian">Obsidian Blue</button>
-        <button type="button" class="hero-tab" data-theme="glacier">Glacier White</button>
-        <button type="button" class="hero-tab" data-theme="blueprint">Midnight Grid</button>
-      </div>
-    </div>
-
-    <div id="lg-tab-indicator" class="lg-glass" aria-hidden="true"></div>
-    <div id="hero-fps" class="hero-fps">-- FPS</div>
+  <section class="hero">
+    <span class="pill-tag"><i></i> ArcFace 512-d · Vector Search</span>
+    <h1>ค้นหารูปใบหน้าของคุณ<span>ในคลังภาพ</span></h1>
+    <p>อัปโหลดหรือถ่ายภาพใบหน้า ระบบจะค้นหารูปที่ตรงกับคุณจากคลัง Facebook Page ทันที</p>
   </section>
 
   <div class="banner" id="offlineBanner">
@@ -915,12 +639,25 @@
 
   <form id="searchForm" class="panel">
     <label class="drop" id="drop" for="file">
-      <div class="cam">📷</div>
+      <div class="cam">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+      </div>
       <div class="t1">แตะเพื่อเลือกรูปใบหน้าของคุณ</div>
       <div class="t2">หรือลากมาวาง · วางจากคลิปบอร์ดได้ · สูงสุด 8MB</div>
       <input type="file" id="file" name="file" accept="image/*">
     </label>
-    <label class="cameraBtn" for="camera">📸 ถ่ายรูปด้วยกล้อง</label>
+
+    <label class="cameraBtn" for="camera">
+      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+        <circle cx="12" cy="13" r="4"/>
+      </svg>
+      ถ่ายรูปด้วยกล้อง
+    </label>
     <input type="file" id="camera" accept="image/*" capture="environment">
 
     <div id="previewWrap">
@@ -934,6 +671,10 @@
         <span class="val" id="simVal">0.280 <small>(cosine)</small></span>
       </div>
       <input type="range" id="similarity" min="0.1" max="0.45" step="0.005" value="0.28">
+      <div class="range-hints">
+        <span>กว้างขึ้น (พบมาก)</span>
+        <span>แม่นยำขึ้น (เข้มงวด)</span>
+      </div>
     </div>
 
     <button class="search" id="searchBtn" type="submit" disabled>
@@ -1303,273 +1044,6 @@
     .then(function (d) { if (d && d.offline) showOffline(true); })
     .catch(function () { showOffline(true); });
 })();
-</script>
-
-<!-- Black / White / Blue Backdrop Painter + @ybouane/liquidglass WebGL Init -->
-<script type="module">
-  const heroRoot = document.getElementById("hero-root");
-  const backdrop = document.getElementById("lg-backdrop");
-  const tabsWrap = document.getElementById("lg-tabs");
-  const tabBtns = Array.from(tabsWrap.querySelectorAll(".hero-tab"));
-  const indicator = document.getElementById("lg-tab-indicator");
-  const fpsEl = document.getElementById("hero-fps");
-
-  let activeTheme = "obsidian";
-  let activeIndex = 0;
-  let heroInstance = null;
-
-  function drawBackdrop(theme) {
-    const rect = heroRoot.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(320, Math.round(rect.width));
-    const h = Math.max(240, Math.round(rect.height));
-    backdrop.width = Math.round(w * dpr);
-    backdrop.height = Math.round(h * dpr);
-    const ctx = backdrop.getContext("2d");
-    if (!ctx) return;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    // Base fill: black/white/blue atmospheric studio
-    if (theme === "glacier") {
-      const bg = ctx.createLinearGradient(0, 0, w, h);
-      bg.addColorStop(0, "#0b162c");
-      bg.addColorStop(0.5, "#1e3a8a");
-      bg.addColorStop(1, "#090f1c");
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, w, h);
-
-      // Luminous white-blue frost ribbons
-      const g1 = ctx.createRadialGradient(w * 0.22, h * 0.18, 10, w * 0.22, h * 0.18, w * 0.55);
-      g1.addColorStop(0, "rgba(255, 255, 255, 0.85)");
-      g1.addColorStop(0.38, "rgba(186, 230, 253, 0.45)");
-      g1.addColorStop(1, "rgba(56, 189, 248, 0)");
-      ctx.fillStyle = g1;
-      ctx.fillRect(0, 0, w, h);
-
-      const g2 = ctx.createRadialGradient(w * 0.82, h * 0.78, 10, w * 0.82, h * 0.78, w * 0.5);
-      g2.addColorStop(0, "rgba(56, 189, 248, 0.85)");
-      g2.addColorStop(0.5, "rgba(59, 130, 246, 0.35)");
-      g2.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = g2;
-      ctx.fillRect(0, 0, w, h);
-    } else if (theme === "blueprint") {
-      ctx.fillStyle = "#03060c";
-      ctx.fillRect(0, 0, w, h);
-
-      const g = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.45, w * 0.65);
-      g.addColorStop(0, "rgba(37, 99, 235, 0.42)");
-      g.addColorStop(0.6, "rgba(15, 23, 42, 0.2)");
-      g.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, w, h);
-
-      // Crisp white & electric-blue geometric grid for sharp refraction lines
-      ctx.lineWidth = 1;
-      const step = 36;
-      for (let x = 0; x < w; x += step) {
-        ctx.strokeStyle = x % (step * 3) === 0 ? "rgba(255,255,255,0.18)" : "rgba(56,189,248,0.11)";
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-      }
-      for (let y = 0; y < h; y += step) {
-        ctx.strokeStyle = y % (step * 3) === 0 ? "rgba(255,255,255,0.18)" : "rgba(56,189,248,0.11)";
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-      }
-    } else {
-      // Obsidian Blue (default)
-      const bg = ctx.createLinearGradient(0, 0, w, h);
-      bg.addColorStop(0, "#020408");
-      bg.addColorStop(0.55, "#060d1c");
-      bg.addColorStop(1, "#03060c");
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, w, h);
-
-      const orbBlue = ctx.createRadialGradient(w * 0.16, h * 0.22, 8, w * 0.16, h * 0.22, w * 0.48);
-      orbBlue.addColorStop(0, "rgba(59, 130, 246, 0.82)");
-      orbBlue.addColorStop(0.42, "rgba(37, 99, 235, 0.34)");
-      orbBlue.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = orbBlue;
-      ctx.fillRect(0, 0, w, h);
-
-      const orbWhite = ctx.createRadialGradient(w * 0.85, h * 0.28, 6, w * 0.85, h * 0.28, w * 0.38);
-      orbWhite.addColorStop(0, "rgba(255, 255, 255, 0.68)");
-      orbWhite.addColorStop(0.35, "rgba(56, 189, 248, 0.38)");
-      orbWhite.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = orbWhite;
-      ctx.fillRect(0, 0, w, h);
-
-      const orbBottom = ctx.createRadialGradient(w * 0.52, h * 0.96, 8, w * 0.52, h * 0.96, w * 0.46);
-      orbBottom.addColorStop(0, "rgba(56, 189, 248, 0.55)");
-      orbBottom.addColorStop(0.5, "rgba(29, 78, 216, 0.22)");
-      orbBottom.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = orbBottom;
-      ctx.fillRect(0, 0, w, h);
-    }
-
-    // Sweeping white & ice-blue glass caustic arcs (gives WebGL refraction crisp edges to bend)
-    ctx.save();
-    for (let i = 0; i < 3; i++) {
-      ctx.beginPath();
-      ctx.moveTo(-40, h * (0.3 + i * 0.22));
-      ctx.bezierCurveTo(w * 0.32, h * (0.05 + i * 0.15), w * 0.65, h * (0.85 - i * 0.12), w + 40, h * (0.28 + i * 0.2));
-      ctx.strokeStyle = i === 1 ? "rgba(255, 255, 255, 0.26)" : "rgba(56, 189, 248, 0.24)";
-      ctx.lineWidth = i === 1 ? 2.2 : 1.4;
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  function syncIndicator(animate) {
-    if (!tabBtns[activeIndex]) return;
-    const rootRect = heroRoot.getBoundingClientRect();
-    const btnRect = tabBtns[activeIndex].getBoundingClientRect();
-    const x = btnRect.left - rootRect.left;
-    const y = btnRect.top - rootRect.top;
-    if (!animate) indicator.style.transition = "none";
-    indicator.style.width = btnRect.width + "px";
-    indicator.style.height = btnRect.height + "px";
-    indicator.style.transform = `translate(${x}px, ${y}px)`;
-    if (!animate) {
-      indicator.offsetHeight;
-      indicator.style.transition = "";
-    }
-  }
-
-  drawBackdrop(activeTheme);
-
-  tabBtns.forEach((btn, idx) => {
-    btn.addEventListener("click", () => {
-      activeIndex = idx;
-      activeTheme = btn.dataset.theme || "obsidian";
-      tabBtns.forEach((b, i) => b.classList.toggle("is-active", i === idx));
-      drawBackdrop(activeTheme);
-      if (heroInstance) heroInstance.markChanged(backdrop);
-      syncIndicator(true);
-    });
-  });
-
-  window.addEventListener("resize", () => {
-    drawBackdrop(activeTheme);
-    if (heroInstance) heroInstance.markChanged(backdrop);
-    syncIndicator(false);
-  });
-
-  // Configure per-element WebGL LiquidGlass parameters
-  document.getElementById("lg-brand").dataset.config = JSON.stringify({
-    cornerRadius: 26,
-    zRadius: 22,
-    blurAmount: 0.22,
-    refraction: 0.72,
-    chromAberration: 0.06,
-    edgeHighlight: 0.26,
-    specular: 0.28,
-    fresnel: 1.05,
-    tintStrength: 0.45,
-    brightness: 0.02,
-    shadowOpacity: 0.4,
-  });
-
-  const navConfig = JSON.stringify({
-    button: true,
-    cornerRadius: 22,
-    zRadius: 18,
-    blurAmount: 0.18,
-    refraction: 0.65,
-    chromAberration: 0.05,
-    edgeHighlight: 0.24,
-    specular: 0.22,
-    tintStrength: 0.4,
-    shadowOpacity: 0.35,
-  });
-  document.getElementById("lg-nav-lib").dataset.config = navConfig;
-  document.getElementById("lg-nav-arch").dataset.config = navConfig;
-
-  document.getElementById("lg-magnifier").dataset.config = JSON.stringify({
-    bevelMode: 1,
-    cornerRadius: 34,
-    zRadius: 34,
-    floating: true,
-    blurAmount: 0,
-    refraction: 1.25,
-    chromAberration: 0.08,
-    edgeHighlight: 0.28,
-    specular: 0.35,
-    tintStrength: 0.25,
-    shadowOpacity: 0.32,
-  });
-
-  document.getElementById("lg-pill-engine").dataset.config = JSON.stringify({
-    floating: true,
-    cornerRadius: 24,
-    zRadius: 20,
-    blurAmount: 0.14,
-    refraction: 0.76,
-    chromAberration: 0.05,
-    edgeHighlight: 0.28,
-    specular: 0.24,
-    tintStrength: 0.55,
-    shadowOpacity: 0.35,
-  });
-
-  document.getElementById("lg-pill-cta").dataset.config = JSON.stringify({
-    button: true,
-    cornerRadius: 24,
-    zRadius: 20,
-    blurAmount: 0.18,
-    refraction: 0.72,
-    chromAberration: 0.05,
-    edgeHighlight: 0.3,
-    specular: 0.3,
-    tintStrength: 0.65,
-    brightness: 0.06,
-    shadowOpacity: 0.35,
-  });
-
-  indicator.dataset.config = JSON.stringify({
-    cornerRadius: 16,
-    zRadius: 16,
-    blurAmount: 0,
-    refraction: 0.85,
-    chromAberration: 0.06,
-    edgeHighlight: 0.3,
-    specular: 0.28,
-    tintStrength: 0.45,
-    shadowOpacity: 0.28,
-  });
-
-  // Progressive enhancement: load @ybouane/liquidglass WebGL engine from jsDelivr
-  try {
-    const { LiquidGlass } = await import("https://cdn.jsdelivr.net/npm/@ybouane/liquidglass@1.0.3/dist/index.js");
-    if (document.fonts && document.fonts.ready) {
-      await document.fonts.ready;
-    }
-    syncIndicator(false);
-
-    const glassSelectors = [
-      "#lg-brand",
-      "#lg-nav-lib",
-      "#lg-nav-arch",
-      "#lg-magnifier",
-      "#lg-pill-engine",
-      "#lg-pill-cta",
-      "#lg-tab-indicator",
-    ];
-    const glassEls = glassSelectors
-      .map((s) => document.querySelector(s))
-      .filter((el) => el && getComputedStyle(el).display !== "none");
-
-    heroInstance = await LiquidGlass.init({
-      root: heroRoot,
-      glassElements: glassEls,
-    });
-    heroRoot.classList.add("lg-ready");
-    requestAnimationFrame(() => requestAnimationFrame(() => syncIndicator(false)));
-    setInterval(() => {
-      if (heroInstance) fpsEl.textContent = heroInstance.fps + " FPS";
-    }, 500);
-  } catch (err) {
-    // Graceful fallback: CSS Liquid Glass remains active if offline or WebGL unsupported.
-    console.warn("LiquidGlass WebGL fallback active:", err);
-  }
 </script>
 </body>
 </html>

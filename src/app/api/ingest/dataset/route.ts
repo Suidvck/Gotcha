@@ -8,11 +8,16 @@
  *   offset  – start index (default 0)
  *   limit   – max photos to process (default 50, max 200)
  */
+import { isLibraryRequestAuthorized } from "@/lib/library-auth";
+
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export const maxDuration = 120;
 
 export async function POST(req: Request) {
+  if (!(await isLibraryRequestAuthorized(req))) {
+    return Response.json({ ok: false, error: "กรุณายืนยันรหัสผ่านก่อนเพิ่มข้อมูล" }, { status: 401 });
+  }
   // ── Production path: real face recognition via FastAPI + Qdrant ─────────
   const faceApi = process.env.FACE_API_URL;
   if (faceApi) {
@@ -36,6 +41,9 @@ export async function POST(req: Request) {
 }
 
 export async function GET(req: Request) {
+  if (!(await isLibraryRequestAuthorized(req))) {
+    return Response.json({ ok: false, error: "กรุณายืนยันรหัสผ่านก่อนเพิ่มข้อมูล" }, { status: 401 });
+  }
   // check ingestion status on the FastAPI backend
   const faceApi = process.env.FACE_API_URL;
   if (!faceApi) {
