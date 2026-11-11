@@ -1,3 +1,4 @@
+import { AppTopbar } from "@/components/AppTopbar";
 import { LibraryGate } from "@/components/LibraryGate";
 import { isLibraryCookieAuthorized } from "@/lib/library-auth";
 
@@ -7,44 +8,29 @@ export default async function LibraryPage() {
   const initialUnlocked = await isLibraryCookieAuthorized();
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-10">
-      <header className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
-        <div className="flex items-center gap-3">
-          <div className="grid h-10 w-10 place-items-center rounded-xl border border-blue-400/35 bg-gradient-to-br from-blue-500 to-blue-700 text-lg font-black text-white shadow-lg shadow-blue-600/25">
-            G
+    <>
+      <AppTopbar active="library" />
+
+      <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
+        <section className="mb-6 sm:mb-8">
+          <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/25 bg-blue-500/10 px-3 py-1 text-[11px] font-semibold text-sky-200">
+            <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
+            จัดการคลังใบหน้า
           </div>
-          <div>
-            <p className="text-xl font-bold tracking-tight text-white">
-              Gotcha <span className="text-sky-400">·</span> หน้าคลัง
-            </p>
-            <p className="text-xs text-slate-400">เพิ่มรูปภาพหรือไฟล์ JSON dataset ลงฐานข้อมูลใบหน้า</p>
-          </div>
-        </div>
-        <nav className="flex gap-2 text-xs">
-          <a
-            href="/"
-            className="rounded-full border border-white/15 bg-white/5 px-4 py-2 font-medium text-slate-200 transition hover:border-blue-400/50 hover:bg-white/10"
-          >
-            ← กลับไปหน้าค้นหา
-          </a>
-        </nav>
-      </header>
+          <h1 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">
+            เพิ่มข้อมูล<span className="bg-gradient-to-r from-white via-blue-200 to-sky-400 bg-clip-text text-transparent">ลงคลังใบหน้า</span>
+          </h1>
+          <p className="mt-2 max-w-2xl text-xs leading-relaxed text-slate-400 sm:text-sm">
+            อัปโหลดรูปภาพเดี่ยว หลายรูปพร้อมกัน หรือไฟล์ JSON dataset — ระบบจะตรวจจับใบหน้า สกัด embedding และอัปเดตให้ค้นหาได้ทันที
+          </p>
+        </section>
 
-      <section className="mb-8">
-        <h1 className="text-3xl font-bold leading-[1.1] tracking-tight text-white">
-          เพิ่มข้อมูล<span className="text-sky-400">ลงคลัง</span>ใบหน้า
-        </h1>
-        <p className="mt-2.5 max-w-2xl text-sm text-slate-400">
-          เลือกโหมดอัปโหลด ทั้งแบบรูปภาพเดียว/หลายใบ หรือไฟล์ JSON ของ Facebook scraper — ระบบจะตรวจจับใบหน้า
-          สกัด embedding แล้วบันทึกให้ค้นหาได้ทันที
-        </p>
-      </section>
+        <LibraryGate initialUnlocked={initialUnlocked} />
 
-      <LibraryGate initialUnlocked={initialUnlocked} />
-
-      <footer className="mt-16 border-t border-white/10 pt-6 text-xs text-slate-500">
-        Gotcha · Next.js + FastAPI + InsightFace + Qdrant · หน้านี้ใช้สำหรับเพิ่มข้อมูลเข้าสู่คลังค้นหาเท่านั้น
-      </footer>
-    </main>
+        <footer className="mt-12 border-t border-white/[0.08] pt-5 text-center text-[11px] text-slate-500 sm:text-left">
+          Gotcha · Next.js + FastAPI + InsightFace + Qdrant
+        </footer>
+      </main>
+    </>
   );
 }
