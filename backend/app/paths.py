@@ -1,7 +1,7 @@
-"""Central, repo-relative path resolution for the Hanoi backend.
+"""Central, repo-relative path resolution for the Gotcha backend.
 
 Everything here derives from ``__file__`` so the backend can move anywhere
-(e.g. /home/<user>/Hanoi) without hard-coded absolute paths.
+(e.g. /home/<user>/Gotcha) without hard-coded absolute paths.
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 """
-Hanoi Face Service — FastAPI
+Gotcha Face Service — FastAPI
 
     uvicorn app.main:app --host 0.0.0.0 --port 8000
 
@@ -31,7 +31,7 @@ from .face_engine import cosine_to_percent, primary_face, detect_faces
 from .paths import BACKEND_DIR, default_dataset_file
 from .vector_store import VectorStore
 
-app = FastAPI(title="Hanoi Face Service", version="0.1.0")
+app = FastAPI(title="Gotcha Face Service", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=list(settings.cors_origins),
@@ -232,7 +232,7 @@ async def index_json(
     if _ingest_status["running"]:
         raise HTTPException(409, {"ok": False, "error": "ingestion กำลังทำงานอยู่"})
 
-    tmp_dir = tempfile.mkdtemp(prefix="hanoi_json_")
+    tmp_dir = tempfile.mkdtemp(prefix="gotcha_json_")
     dataset_path = str(pathlib.Path(tmp_dir) / "dataset.json")
     with open(dataset_path, "w", encoding="utf-8") as f:
         json.dump(entries, f, ensure_ascii=False)

@@ -63,7 +63,7 @@ if [ $DEPLOY_RC -ne 0 ]; then
 fi
 DEPLOY_URL="$(echo "$DEPLOY_OUT" | grep -oE 'Aliased\s+https://[a-z0-9-]+\.vercel\.app' | grep -oE 'https://[a-z0-9-]+\.vercel\.app' | head -n1)"
 PROD_URL="${DEPLOY_URL:-$(echo "$DEPLOY_OUT" | grep -oE 'https://[a-z0-9-]+\.vercel\.app' | tail -n1)}"
-PROD_URL="${PROD_URL:-https://hanoi-tunk.vercel.app}"
+PROD_URL="${PROD_URL:-https://gotcha.vercel.app}"
 echo "$PROD_URL" > "$STAGE/PROD_URL.txt"
 log "production URL: $PROD_URL"
 

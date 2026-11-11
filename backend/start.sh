@@ -3,7 +3,7 @@ cd "$(dirname "$0")"
 
 export QDRANT_URL="https://470c415d-50fc-4c5c-be91-76812f2f2631.eu-central-1-0.aws.cloud.qdrant.io"
 export QDRANT_API_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2Nlc3MiOiJtIiwic3ViamVjdCI6ImFwaS1rZXk6YzRlMGRhYzEtNjI3NC00MzU0LWJjNzMtNjIwNWY3ZjE4OGJiIn0.84ITc9enp4EYKJ5Ywz4GqJWTOH2irgdOgHYLbQKz_Oc"
-export QDRANT_COLLECTION="hanoi_faces"
+export QDRANT_COLLECTION="gotcha_faces"
 export INSIGHTFACE_MODEL="buffalo_s"
 export CORS_ORIGINS="http://localhost:3000"
 export MIN_SHARPNESS="${MIN_SHARPNESS:-40.0}"

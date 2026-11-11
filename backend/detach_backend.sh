@@ -1,6 +1,6 @@
 #!/bin/bash
-# Detached launcher for the Hanoi FastAPI backend.
-# Usage: setsid /home/sopz/Downloads/Hanoi/backend/detach_backend.sh
+# Detached launcher for the Gotcha FastAPI backend.
+# Usage: setsid /home/sopz/Downloads/Gotcha/backend/detach_backend.sh
 set -e
 PIDFILE=/tmp/opencode/backend.pid
 LOG=/tmp/opencode/backend.log
@@ -16,7 +16,7 @@ echo $$ > "$PIDFILE"
 
 export QDRANT_URL="https://470c415d-50fc-4c5c-be91-76812f2f2631.eu-central-1-0.aws.cloud.qdrant.io"
 export QDRANT_API_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2Nlc3MiOiJtIiwic3ViamVjdCI6ImFwaS1rZXk6YzRlMGRhYzEtNjI3NC00MzU0LWJjNzMtNjIwNWY3ZjE4OGJiIn0.84ITc9enp4EYKJ5Ywz4GqJWTOH2irgdOgHYLbQKz_Oc"
-export QDRANT_COLLECTION="hanoi_faces"
+export QDRANT_COLLECTION="gotcha_faces"
 export INSIGHTFACE_MODEL="buffalo_s"
 export CORS_ORIGINS="http://localhost:3000"
 export FACE_API_KEY="${FACE_API_KEY:-a637c0e44ccc2c3b77d75c2f69997485359b6a5166ff744bf61a91b23526d20e}"

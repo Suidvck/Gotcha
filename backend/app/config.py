@@ -1,4 +1,4 @@
-"""Hanoi face service configuration (env-driven)."""
+"""Gotcha face service configuration (env-driven)."""
 import os
 from dataclasses import dataclass
 
@@ -7,7 +7,7 @@ from dataclasses import dataclass
 class Settings:
     qdrant_url: str = os.getenv("QDRANT_URL", "http://localhost:6333")
     qdrant_api_key: str | None = os.getenv("QDRANT_API_KEY") or None
-    collection: str = os.getenv("QDRANT_COLLECTION", "hanoi_faces")
+    collection: str = os.getenv("QDRANT_COLLECTION", "gotcha_faces")
     embedding_dim: int = 512  # ArcFace (buffalo_l)
     model_name: str = os.getenv("INSIGHTFACE_MODEL", "buffalo_l")
     det_size: int = int(os.getenv("DET_SIZE", "640"))

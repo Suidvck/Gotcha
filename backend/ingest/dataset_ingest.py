@@ -1,5 +1,5 @@
 """
-Hanoi — Dataset ingestion & face indexing (from scraped JSON)
+Gotcha — Dataset ingestion & face indexing (from scraped JSON)
 
 Usage:
     cd backend
@@ -36,7 +36,7 @@ from app.face_engine import detect_faces  # noqa: E402
 from app.paths import DATASET_DIR, DATASET_FILENAME  # noqa: E402
 from app.vector_store import VectorStore  # noqa: E402
 
-log = logging.getLogger("hanoi.dataset_ingest")
+log = logging.getLogger("gotcha.dataset_ingest")
 
 PAGE_ID = "dataset.prtunk"
 

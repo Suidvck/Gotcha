@@ -3,7 +3,7 @@
  *
  * In production, `/api/search-face` proxies to the FastAPI + InsightFace
  * service (see /backend). When FACE_API_URL is not set, we fall back to this
- * lightweight engine so the full Hanoi workflow can be exercised end-to-end:
+ * lightweight engine so the full Gotcha workflow can be exercised end-to-end:
  *
  *   image -> center crop (naive "face region") -> 16x16 grayscale + colour
  *   histogram -> L2-normalised 320-d vector -> cosine search in PostgreSQL.

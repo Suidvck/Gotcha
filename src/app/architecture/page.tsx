@@ -1,5 +1,5 @@
-const TREE = `hanoi/
-├── src/                          # Next.js 16 (App Router) — Hanoi Web
+const TREE = `gotcha/
+├── src/                          # Next.js 16 (App Router) — Gotcha Web
 │   ├── app/
 │   │   ├── page.tsx              # หน้า Upload + ผลลัพธ์
 │   │   ├── architecture/page.tsx # หน้านี้
@@ -34,11 +34,11 @@ const TREE = `hanoi/
 └── .env.example`;
 
 const FLOW = [
-  ["1", "Upload", "ผู้ใช้ลากรูปมาวางที่ Hanoi Web (React, Tailwind)"],
+  ["1", "Upload", "ผู้ใช้ลากรูปมาวางที่ Gotcha Web (React, Tailwind)"],
   ["2", "Proxy", "Next.js /api/search-face ตรวจไฟล์ แล้วส่งต่อไป FastAPI (เก็บ API key ฝั่ง server)"],
   ["3", "Detect", "InsightFace (RetinaFace/SCRFD) ตรวจจับใบหน้า เลือกใบหน้าที่ใหญ่ที่สุด"],
   ["4", "Embed", "ArcFace สกัด embedding 512 มิติ + L2 normalise"],
-  ["5", "Search", "Qdrant cosine search top-k ใน collection hanoi_faces (payload: image_url, post_url)"],
+  ["5", "Search", "Qdrant cosine search top-k ใน collection gotcha_faces (payload: image_url, post_url)"],
   ["6", "Score", "cosine → % similarity, de-dup ต่อรูป, บันทึก search_logs"],
   ["7", "Render", "Grid view: รูป, badge %, ปุ่ม “เปิดโพสต์บน Facebook”"],
 ];
@@ -50,19 +50,19 @@ export default function ArchitecturePage() {
         ← กลับหน้าค้นหา
       </a>
       <h1 className="mt-4 text-4xl font-bold tracking-tight">
-        Hanoi <span className="text-hanoi-gold">Architecture</span>
+        Gotcha <span className="text-gotcha-gold">Architecture</span>
       </h1>
       <p className="mt-2 max-w-2xl text-stone-400">
         Next.js (UI + BFF) · FastAPI (Face service) · InsightFace · Qdrant (vectors) · PostgreSQL (metadata & logs)
       </p>
 
       <section className="mt-10 grid gap-6 lg:grid-cols-2">
-        <div className="rounded-3xl bg-hanoi-panel/70 p-6 ring-1 ring-white/10">
+        <div className="rounded-3xl bg-gotcha-panel/70 p-6 ring-1 ring-white/10">
           <h2 className="text-lg font-semibold">Request flow</h2>
           <ol className="mt-4 space-y-3">
             {FLOW.map(([n, title, desc]) => (
               <li key={n} className="flex gap-3">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-hanoi-red text-xs font-bold">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gotcha-red text-xs font-bold">
                   {n}
                 </span>
                 <div>
@@ -74,7 +74,7 @@ export default function ArchitecturePage() {
           </ol>
         </div>
 
-        <div className="rounded-3xl bg-hanoi-panel/70 p-6 ring-1 ring-white/10">
+        <div className="rounded-3xl bg-gotcha-panel/70 p-6 ring-1 ring-white/10">
           <h2 className="text-lg font-semibold">Ingestion pipeline</h2>
           <pre className="mt-4 overflow-x-auto rounded-xl bg-black/50 p-4 text-[11px] leading-relaxed text-stone-300">
 {`fb_ingest.py --page-id <PAGE_ID>
@@ -102,7 +102,7 @@ export default function ArchitecturePage() {
         </div>
       </section>
 
-      <section className="mt-6 rounded-3xl bg-hanoi-panel/70 p-6 ring-1 ring-white/10">
+      <section className="mt-6 rounded-3xl bg-gotcha-panel/70 p-6 ring-1 ring-white/10">
         <h2 className="text-lg font-semibold">Project structure</h2>
         <pre className="mt-4 overflow-x-auto rounded-xl bg-black/50 p-4 text-[11px] leading-relaxed text-stone-300">
           {TREE}
@@ -116,7 +116,7 @@ export default function ArchitecturePage() {
           ["Fallback", "ไม่มี FACE_API_URL → Next.js ใช้ demo engine เพื่อทดสอบ UI/flow"],
         ].map(([t, d]) => (
           <div key={t} className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
-            <p className="font-semibold text-hanoi-gold">{t}</p>
+            <p className="font-semibold text-gotcha-gold">{t}</p>
             <p className="mt-1 text-xs text-stone-400">{d}</p>
           </div>
         ))}

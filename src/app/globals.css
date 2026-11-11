@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --color-hanoi-red: #c8102e;
-  --color-hanoi-gold: #f2c94c;
-  --color-hanoi-ink: #0b0f14;
-  --color-hanoi-panel: #121821;
+  --color-gotcha-red: #c8102e;
+  --color-gotcha-gold: #f2c94c;
+  --color-gotcha-ink: #0b0f14;
+  --color-gotcha-panel: #121821;
 }
 
 body {
@@ -31,7 +31,7 @@ body {
 }
 
 /* ── touch-friendly range slider (cosine sensitivity) ─────────────────── */
-input[type="range"].hanoi-range {
+input[type="range"].gotcha-range {
   -webkit-appearance: none;
   appearance: none;
   height: 26px;             /* full touch target on iOS Safari */
@@ -42,17 +42,17 @@ input[type="range"].hanoi-range {
   cursor: pointer;
   touch-action: manipulation;
 }
-input[type="range"].hanoi-range::-webkit-slider-runnable-track {
+input[type="range"].gotcha-range::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 9999px;
   background: rgba(255, 255, 255, 0.15);
 }
-input[type="range"].hanoi-range::-moz-range-track {
+input[type="range"].gotcha-range::-moz-range-track {
   height: 6px;
   border-radius: 9999px;
   background: rgba(255, 255, 255, 0.15);
 }
-input[type="range"].hanoi-range::-webkit-slider-thumb {
+input[type="range"].gotcha-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   width: 26px;
@@ -63,7 +63,7 @@ input[type="range"].hanoi-range::-webkit-slider-thumb {
   border: 3px solid #121821;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
-input[type="range"].hanoi-range::-moz-range-thumb {
+input[type="range"].gotcha-range::-moz-range-thumb {
   width: 26px;
   height: 26px;
   border-radius: 9999px;

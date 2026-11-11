@@ -1,5 +1,5 @@
 """
-Hanoi — Facebook Page ingestion & face indexing
+Gotcha — Facebook Page ingestion & face indexing
 
 Usage:
     python -m ingest.fb_ingest --page-id 1234567890 [--limit 500] [--since 2025-01-01]
@@ -35,7 +35,7 @@ from app.face_engine import detect_faces  # noqa: E402
 from app.vector_store import VectorStore  # noqa: E402
 
 GRAPH = "https://graph.facebook.com/v19.0"
-log = logging.getLogger("hanoi.ingest")
+log = logging.getLogger("gotcha.ingest")
 
 
 @dataclass

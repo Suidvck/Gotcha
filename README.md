@@ -1,4 +1,4 @@
-# Hanoi — Face Search over a Facebook Page
+# Gotcha — Face Search over a Facebook Page
 
 Upload a selfie → detect face → ArcFace embedding → cosine search in Qdrant → grid of matching
 Facebook Page photos with % similarity and "Open post on Facebook" links.

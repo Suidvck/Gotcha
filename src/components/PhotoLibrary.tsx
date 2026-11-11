@@ -119,7 +119,7 @@ export function PhotoLibrary() {
     IngestStatusSummary(ingestStatus, mode);
 
   return (
-    <section className="rounded-3xl bg-hanoi-panel/70 p-6 ring-1 ring-white/10">
+    <section className="rounded-3xl bg-gotcha-panel/70 p-6 ring-1 ring-white/10">
       <div className="flex items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-semibold">📥 เพิ่มข้อมูลเข้าคลัง</h2>
@@ -130,7 +130,7 @@ export function PhotoLibrary() {
         <button
           onClick={run}
           disabled={!files.length && !jsonFile || isRunning}
-          className="shrink-0 rounded-2xl bg-hanoi-gold px-5 py-3 font-semibold text-black shadow-lg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+          className="shrink-0 rounded-2xl bg-gotcha-gold px-5 py-3 font-semibold text-black shadow-lg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {isRunning ? (
             <span className="inline-flex items-center gap-2">
@@ -157,7 +157,7 @@ export function PhotoLibrary() {
             }}
             className={`rounded-full px-4 py-2 text-sm font-medium ring-1 transition ${
               mode === m
-                ? "bg-hanoi-gold text-black ring-hanoi-gold"
+                ? "bg-gotcha-gold text-black ring-gotcha-gold"
                 : "text-stone-300 ring-white/15 hover:bg-white/5"
             }`}
           >
@@ -185,7 +185,7 @@ export function PhotoLibrary() {
           pickFiles(e.dataTransfer.files);
         }}
         className={`relative mt-5 block cursor-pointer rounded-2xl border-2 border-dashed p-6 text-center transition ${
-          dragging ? "border-hanoi-gold bg-hanoi-gold/10" : "border-white/15 hover:border-hanoi-red/60"
+          dragging ? "border-gotcha-gold bg-gotcha-gold/10" : "border-white/15 hover:border-gotcha-red/60"
         }`}
       >
         <input
@@ -223,7 +223,7 @@ export function PhotoLibrary() {
                       e.stopPropagation();
                       remove(i);
                     }}
-                    className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-hanoi-red text-[10px] text-white"
+                    className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-gotcha-red text-[10px] text-white"
                     aria-label="ลบ"
                   >
                     ✕
@@ -257,7 +257,7 @@ export function PhotoLibrary() {
       </label>
 
       {error && (
-        <p className="mt-4 rounded-xl bg-hanoi-red/15 px-4 py-3 text-sm text-red-200 ring-1 ring-hanoi-red/40">
+        <p className="mt-4 rounded-xl bg-gotcha-red/15 px-4 py-3 text-sm text-red-200 ring-1 ring-gotcha-red/40">
           {error}
         </p>
       )}

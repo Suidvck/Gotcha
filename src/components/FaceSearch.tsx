@@ -90,8 +90,8 @@ export function FaceSearch() {
           onDrop={onDrop}
           className={`relative flex min-h-[320px] w-full cursor-pointer flex-col items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed p-6 text-center transition ${
             dragging
-              ? "border-hanoi-gold bg-hanoi-gold/10"
-              : "border-white/15 bg-hanoi-panel/70 hover:border-hanoi-red/60"
+              ? "border-gotcha-gold bg-gotcha-gold/10"
+              : "border-white/15 bg-gotcha-panel/70 hover:border-gotcha-red/60"
           }`}
         >
           {/* Native file input laid on top of the whole zone: tapping it opens
@@ -122,13 +122,13 @@ export function FaceSearch() {
               </span>
               {loading && (
                 <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
-                  <div className="animate-scan absolute inset-x-0 top-0 h-1/4 bg-gradient-to-b from-transparent via-hanoi-gold/60 to-transparent" />
+                  <div className="animate-scan absolute inset-x-0 top-0 h-1/4 bg-gradient-to-b from-transparent via-gotcha-gold/60 to-transparent" />
                 </div>
               )}
             </div>
           ) : (
             <>
-              <div className="mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-hanoi-red/20 text-3xl">
+              <div className="mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-gotcha-red/20 text-3xl">
                 📷
               </div>
               <p className="text-lg font-semibold">ลากหรือแตะเพื่อเลือกใบหน้าของคุณ</p>
@@ -137,7 +137,7 @@ export function FaceSearch() {
           )}
         </label>
 
-        <div className="flex flex-col justify-between rounded-3xl bg-hanoi-panel/70 p-6 ring-1 ring-white/10">
+        <div className="flex flex-col justify-between rounded-3xl bg-gotcha-panel/70 p-6 ring-1 ring-white/10">
           <div>
             <h2 className="text-xl font-semibold">ประมวลผล</h2>
             <div className="mt-4">
@@ -148,13 +148,13 @@ export function FaceSearch() {
               <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/10">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${
-                    loading ? "w-2/3 animate-pulse bg-hanoi-gold" : file ? "w-full bg-emerald-400" : "w-0"
+                    loading ? "w-2/3 animate-pulse bg-gotcha-gold" : file ? "w-full bg-emerald-400" : "w-0"
                   }`}
                 />
               </div>
             </div>
             {error && (
-              <p className="mt-4 rounded-xl bg-hanoi-red/15 px-4 py-3 text-sm text-red-200 ring-1 ring-hanoi-red/40">
+              <p className="mt-4 rounded-xl bg-gotcha-red/15 px-4 py-3 text-sm text-red-200 ring-1 ring-gotcha-red/40">
                 {error}
               </p>
             )}
@@ -162,7 +162,7 @@ export function FaceSearch() {
           <div className="mt-6">
             <div className="mb-2 flex items-center justify-between text-xs">
               <span className="text-stone-400">ความไวในการค้นหา</span>
-              <span className="font-mono text-hanoi-gold">
+              <span className="font-mono text-gotcha-gold">
                 {sensitivity.toFixed(3)} <span className="text-stone-500">(cosine)</span>
               </span>
             </div>
@@ -174,7 +174,7 @@ export function FaceSearch() {
               value={sensitivity}
               onChange={(e) => setSensitivity(Number(e.target.value))}
               disabled={loading}
-              className="hanoi-range mt-2 w-full"
+              className="gotcha-range mt-2 w-full"
               title="ค่าความไว — ยิ่งต่ำยิ่งได้ผลลัพธ์มาก (จับคนหน้าเหมือนได้เพิ่ม)"
             />
             <div className="mt-1 flex justify-between text-[10px] text-stone-600">
@@ -186,7 +186,7 @@ export function FaceSearch() {
             <button
               onClick={search}
               disabled={!file || loading}
-              className="flex-1 rounded-2xl bg-hanoi-red px-5 py-3 font-semibold text-white shadow-lg shadow-hanoi-red/30 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex-1 rounded-2xl bg-gotcha-red px-5 py-3 font-semibold text-white shadow-lg shadow-gotcha-red/30 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {loading ? (
                 <span className="inline-flex items-center gap-2">

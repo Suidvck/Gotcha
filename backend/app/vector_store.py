@@ -1,4 +1,4 @@
-"""Qdrant vector store wrapper for Hanoi."""
+"""Qdrant vector store wrapper for Gotcha."""
 from __future__ import annotations
 
 import hashlib

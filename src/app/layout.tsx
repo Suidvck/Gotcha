@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Hanoi — Face Search",
+  title: "Gotcha — Face Search",
   description: "ค้นหารูปของคุณจาก Facebook Page ด้วยเทคโนโลยี Face Recognition",
 };
 
