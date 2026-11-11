@@ -50,7 +50,7 @@ export default function ArchitecturePage() {
         ← กลับหน้าค้นหา
       </a>
       <h1 className="mt-4 text-4xl font-bold tracking-tight">
-        Gotcha <span className="text-gotcha-gold">Architecture</span>
+        Gotcha <span className="text-gotcha-ice">Architecture</span>
       </h1>
       <p className="mt-2 max-w-2xl text-stone-400">
         Next.js (UI + BFF) · FastAPI (Face service) · InsightFace · Qdrant (vectors) · PostgreSQL (metadata & logs)
@@ -62,7 +62,7 @@ export default function ArchitecturePage() {
           <ol className="mt-4 space-y-3">
             {FLOW.map(([n, title, desc]) => (
               <li key={n} className="flex gap-3">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gotcha-red text-xs font-bold">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gotcha-blue text-xs font-bold">
                   {n}
                 </span>
                 <div>
@@ -116,7 +116,7 @@ export default function ArchitecturePage() {
           ["Fallback", "ไม่มี FACE_API_URL → Next.js ใช้ demo engine เพื่อทดสอบ UI/flow"],
         ].map(([t, d]) => (
           <div key={t} className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
-            <p className="font-semibold text-gotcha-gold">{t}</p>
+            <p className="font-semibold text-gotcha-ice">{t}</p>
             <p className="mt-1 text-xs text-stone-400">{d}</p>
           </div>
         ))}

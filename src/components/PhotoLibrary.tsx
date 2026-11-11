@@ -130,7 +130,7 @@ export function PhotoLibrary() {
         <button
           onClick={run}
           disabled={!files.length && !jsonFile || isRunning}
-          className="shrink-0 rounded-2xl bg-gotcha-gold px-5 py-3 font-semibold text-black shadow-lg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+          className="shrink-0 rounded-2xl bg-gotcha-ice px-5 py-3 font-semibold text-black shadow-lg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {isRunning ? (
             <span className="inline-flex items-center gap-2">
@@ -157,7 +157,7 @@ export function PhotoLibrary() {
             }}
             className={`rounded-full px-4 py-2 text-sm font-medium ring-1 transition ${
               mode === m
-                ? "bg-gotcha-gold text-black ring-gotcha-gold"
+                ? "bg-gotcha-ice text-black ring-gotcha-ice"
                 : "text-stone-300 ring-white/15 hover:bg-white/5"
             }`}
           >
@@ -185,7 +185,7 @@ export function PhotoLibrary() {
           pickFiles(e.dataTransfer.files);
         }}
         className={`relative mt-5 block cursor-pointer rounded-2xl border-2 border-dashed p-6 text-center transition ${
-          dragging ? "border-gotcha-gold bg-gotcha-gold/10" : "border-white/15 hover:border-gotcha-red/60"
+          dragging ? "border-gotcha-ice bg-gotcha-ice/10" : "border-white/15 hover:border-gotcha-blue/60"
         }`}
       >
         <input
@@ -223,7 +223,7 @@ export function PhotoLibrary() {
                       e.stopPropagation();
                       remove(i);
                     }}
-                    className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-gotcha-red text-[10px] text-white"
+                    className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-gotcha-blue text-[10px] text-white"
                     aria-label="ลบ"
                   >
                     ✕
@@ -257,7 +257,7 @@ export function PhotoLibrary() {
       </label>
 
       {error && (
-        <p className="mt-4 rounded-xl bg-gotcha-red/15 px-4 py-3 text-sm text-red-200 ring-1 ring-gotcha-red/40">
+        <p className="mt-4 rounded-xl bg-gotcha-blue/15 px-4 py-3 text-sm text-sky-100 ring-1 ring-gotcha-blue/40">
           {error}
         </p>
       )}
