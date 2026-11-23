@@ -56,7 +56,8 @@
   }
 
   body.lb-open,
-  body.notice-open { overflow: hidden; }
+  body.notice-open,
+  body.cam-open { overflow: hidden; }
 
   .tabular { font-variant-numeric: tabular-nums; }
 
@@ -348,6 +349,7 @@
     min-height: 46px;
     padding: 0 12px;
     border-radius: 13px;
+    font-family: inherit;
     font-size: 13.5px;
     font-weight: 600;
     color: var(--text);
@@ -364,7 +366,7 @@
   .action-btn:active { transform: scale(0.985); }
   .action-btn svg { width: 17px; height: 17px; stroke: var(--ice); fill: none; stroke-width: 2; flex-shrink: 0; }
 
-  #file, #camera { display: none; }
+  #file { display: none; }
 
   /* Selected Photo Preview Card */
   .preview-card {
@@ -501,6 +503,7 @@
     min-height: 34px;
     padding: 0 11px;
     border-radius: 9px;
+    font-family: inherit;
     font-size: 12px;
     font-weight: 600;
     color: #e2e8f0;
@@ -1298,6 +1301,196 @@
   .notice-ok:hover { filter: brightness(1.08); }
   .notice-ok:active { transform: scale(0.985); }
 
+  /* ── Live WebRTC Camera Modal ── */
+  .cam-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    padding: calc(14px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+    background: rgba(3, 5, 9, 0.9);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    align-items: center;
+    justify-content: center;
+  }
+  .cam-modal.show { display: flex; }
+
+  .cam-dialog {
+    width: 100%;
+    max-width: 520px;
+    border-radius: 22px;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(16, 23, 38, 0.98) 0%, rgba(9, 13, 22, 0.99) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cam-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .cam-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--white);
+  }
+  .cam-title-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--emerald);
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.85);
+  }
+
+  .cam-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    max-height: 62dvh;
+    background: #04060a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  #camVideo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    background: #04060a;
+  }
+  #camVideo.mirror { transform: scaleX(-1); }
+
+  .cam-guide {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: grid;
+    place-items: center;
+  }
+  .cam-guide-ring {
+    width: min(56%, 220px);
+    aspect-ratio: 3 / 4;
+    border-radius: 999px;
+    border: 1.5px dashed rgba(56, 189, 248, 0.48);
+    box-shadow: 0 0 0 999px rgba(4, 6, 10, 0.24);
+  }
+
+  .cam-state {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    padding: 20px;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
+    background: rgba(5, 7, 11, 0.9);
+  }
+  .cam-state.show { display: flex; }
+  .cam-state p {
+    margin: 0;
+    max-width: 340px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #e2e8f0;
+  }
+  .cam-state small {
+    max-width: 340px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .cam-retry-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .cam-foot {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+    background: rgba(11, 16, 27, 0.8);
+  }
+
+  .cam-side-left { display: flex; justify-content: flex-start; }
+  .cam-side-right { display: flex; justify-content: flex-end; }
+
+  .cam-ctrl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 13px;
+    border-radius: 12px;
+    border: 1px solid var(--border-strong);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background .16s, border-color .16s;
+  }
+  .cam-ctrl-btn:hover:not(:disabled) {
+    background: rgba(59, 130, 246, 0.16);
+    border-color: rgba(56, 189, 248, 0.5);
+  }
+  .cam-ctrl-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .cam-ctrl-btn svg { width: 15px; height: 15px; stroke: var(--ice); fill: none; stroke-width: 2; }
+
+  .cam-shutter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 24px;
+    border-radius: 999px;
+    border: 1px solid rgba(147, 197, 253, 0.55);
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    color: var(--white);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    box-shadow: 0 10px 26px rgba(37, 99, 235, 0.42);
+    transition: transform .12s, filter .16s;
+  }
+  .cam-shutter:hover:not(:disabled) { filter: brightness(1.08); }
+  .cam-shutter:active:not(:disabled) { transform: scale(0.96); }
+  .cam-shutter:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+  .cam-shutter svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+  @media (max-width: 640px) {
+    .cam-stage { aspect-ratio: 3 / 4; max-height: 60dvh; }
+    .cam-foot { padding: 12px; }
+    .cam-shutter { padding: 0 18px; font-size: 14px; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     * { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
     html { scroll-behavior: auto; }
@@ -1358,18 +1551,17 @@
           </svg>
           เลือกรูปภาพ
         </label>
-        <label class="action-btn" for="camera">
+        <button type="button" class="action-btn" id="openCamBtn">
           <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
             <circle cx="12" cy="13" r="4"/>
           </svg>
           ถ่ายรูปด้วยกล้อง
-        </label>
+        </button>
       </div>
     </div>
 
     <input type="file" id="file" name="file" accept="image/*">
-    <input type="file" id="camera" accept="image/*" capture="environment">
 
     <!-- State 2: Selected photo preview card -->
     <div class="preview-card" id="previewCard">
@@ -1399,13 +1591,13 @@
             </svg>
             เปลี่ยนรูป
           </label>
-          <label class="mini-btn" for="camera">
+          <button type="button" class="mini-btn" id="retakeCamBtn">
             <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
               <circle cx="12" cy="13" r="4"/>
             </svg>
             ถ่ายใหม่
-          </label>
+          </button>
         </div>
       </div>
     </div>
@@ -1492,6 +1684,60 @@
   </div>
 </div>
 
+<!-- Live WebRTC Camera Modal -->
+<div id="cameraModal" class="cam-modal" role="dialog" aria-modal="true" aria-labelledby="camTitle">
+  <div class="cam-dialog">
+    <div class="cam-head">
+      <div class="cam-title" id="camTitle">
+        <span class="cam-title-dot"></span>
+        ถ่ายรูปใบหน้าด้วยกล้อง
+      </div>
+      <button type="button" class="lb-close" id="camClose" aria-label="ปิดกล้อง">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="cam-stage">
+      <video id="camVideo" autoplay playsinline muted></video>
+      <div class="cam-guide" id="camGuide"><div class="cam-guide-ring"></div></div>
+
+      <div class="cam-state show" id="camState">
+        <p id="camStateMsg">กำลังเปิดกล้อง…</p>
+        <small id="camStateSub"></small>
+        <div class="cam-retry-row" id="camErrorActions" style="display:none">
+          <button type="button" class="cam-ctrl-btn" id="camRetryBtn">ลองเปิดกล้องอีกครั้ง</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cam-foot">
+      <div class="cam-side-left">
+        <button type="button" class="cam-ctrl-btn" id="camCancelBtn">ยกเลิก</button>
+      </div>
+      <button type="button" class="cam-shutter" id="camSnapBtn" disabled>
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+        ถ่ายรูป
+      </button>
+      <div class="cam-side-right">
+        <button type="button" class="cam-ctrl-btn" id="camFlipBtn">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"/>
+            <polyline points="1 20 1 14 7 14"/>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+          </svg>
+          สลับกล้อง
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Swipeable Lightbox -->
 <div id="lightbox" role="dialog" aria-modal="true" aria-label="ดูรูปขนาดเต็ม">
   <div class="lb-top">
@@ -1547,7 +1793,8 @@
 (function () {
   var elForm = document.getElementById("searchForm");
   var elFile = document.getElementById("file");
-  var elCamera = document.getElementById("camera");
+  var elOpenCamBtn = document.getElementById("openCamBtn");
+  var elRetakeCamBtn = document.getElementById("retakeCamBtn");
   var elDrop = document.getElementById("drop");
   var elPreviewCard = document.getElementById("previewCard");
   var elPreview = document.getElementById("preview");
@@ -1697,7 +1944,6 @@
     if (previewUrl) { try { URL.revokeObjectURL(previewUrl); } catch (e) {} previewUrl = null; }
     elPreview.removeAttribute("src");
     elFile.value = "";
-    elCamera.value = "";
     elForm.classList.remove("has-file");
     elPreviewCard.classList.remove("busy");
     elBtn.disabled = true;
@@ -1741,9 +1987,225 @@
     useFile(elFile.files && elFile.files[0]);
   });
 
-  elCamera.addEventListener("change", function () {
-    useFile(elCamera.files && elCamera.files[0]);
+  // ── Live WebRTC Camera Modal ──────────────────────────────────────────
+  var camModal = document.getElementById("cameraModal");
+  var camVideo = document.getElementById("camVideo");
+  var camGuide = document.getElementById("camGuide");
+  var camState = document.getElementById("camState");
+  var camStateMsg = document.getElementById("camStateMsg");
+  var camStateSub = document.getElementById("camStateSub");
+  var camErrorActions = document.getElementById("camErrorActions");
+  var camRetryBtn = document.getElementById("camRetryBtn");
+  var camClose = document.getElementById("camClose");
+  var camCancelBtn = document.getElementById("camCancelBtn");
+  var camSnapBtn = document.getElementById("camSnapBtn");
+  var camFlipBtn = document.getElementById("camFlipBtn");
+
+  var camStream = null;
+  var camFacing = "user";
+  var camDevices = [];
+  var camDeviceId = "";
+  var camRequestToken = 0;
+
+  function setCamOverlay(mode, msg, sub) {
+    if (mode === "ready") {
+      camState.classList.remove("show");
+      camGuide.style.display = "grid";
+      camSnapBtn.disabled = false;
+      return;
+    }
+    camSnapBtn.disabled = true;
+    camGuide.style.display = "none";
+    camState.classList.add("show");
+    camStateMsg.textContent = msg || "";
+    camStateSub.textContent = sub || "";
+    camErrorActions.style.display = mode === "error" ? "flex" : "none";
+  }
+
+  function stopCameraStream() {
+    camRequestToken += 1;
+    if (camStream) {
+      camStream.getTracks().forEach(function (t) {
+        try { t.stop(); } catch (e) {}
+      });
+      camStream = null;
+    }
+    if (camVideo) {
+      camVideo.srcObject = null;
+    }
+  }
+
+  function describeCameraError(err) {
+    if (!window.isSecureContext) {
+      return ["ไม่สามารถเปิดกล้องบนหน้าเว็บที่ไม่ใช่ HTTPS ได้", "กรุณาเปิดเว็บผ่าน https://"];
+    }
+    var name = err && err.name ? err.name : "";
+    if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+      return ["ไม่ได้รับสิทธิ์เข้าถึงกล้อง", "กรุณากดอนุญาตการใช้กล้องที่แถบที่อยู่ของเบราว์เซอร์ แล้วลองใหม่อีกครั้ง"];
+    }
+    if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+      return ["ไม่พบกล้องในอุปกรณ์นี้", "ตรวจสอบว่ากล้องเชื่อมต่ออยู่หรือไม่มีอุปกรณ์กล้องพร้อมใช้งาน"];
+    }
+    if (name === "NotReadableError" || name === "TrackStartError") {
+      return ["กล้องกำลังถูกใช้งานโดยแอปอื่น", "กรุณาปิดแอปอื่นที่ใช้กล้องอยู่ แล้วกดลองใหม่อีกครั้ง"];
+    }
+    return ["ไม่สามารถเปิดกล้องได้", (err && err.message) ? err.message : "กรุณาลองเปิดใหม่อีกครั้ง หรือเปิดผ่านเบราว์เซอร์หลัก (Chrome / Safari)"];
+  }
+
+  function syncMirror() {
+    var activeTrack = camStream && camStream.getVideoTracks ? camStream.getVideoTracks()[0] : null;
+    var settings = activeTrack && activeTrack.getSettings ? activeTrack.getSettings() : {};
+    var facing = settings.facingMode || camFacing;
+    camVideo.classList.toggle("mirror", facing !== "environment");
+    if (settings.deviceId) camDeviceId = settings.deviceId;
+  }
+
+  function refreshVideoDevices() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    navigator.mediaDevices.enumerateDevices().then(function (list) {
+      camDevices = list.filter(function (d) { return d.kind === "videoinput"; });
+    }).catch(function () {});
+  }
+
+  function startCamera(videoConstraints, fallbackConstraints) {
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
+      setCamOverlay(
+        "error",
+        "เบราว์เซอร์นี้ไม่รองรับการเปิดกล้องในหน้าเว็บ",
+        "กรุณาเปิดลิงก์นี้ผ่าน Safari, Chrome หรือ Edge เพื่อให้เปิดกล้องได้โดยตรง"
+      );
+      return;
+    }
+
+    stopCameraStream();
+    var token = camRequestToken;
+    setCamOverlay("loading", "กำลังเปิดกล้อง…", "กรุณาอนุญาตการใช้กล้องหากเบราว์เซอร์ถาม");
+
+    navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false })
+      .catch(function (err) {
+        if (token !== camRequestToken) throw err;
+        if (fallbackConstraints && (err.name === "OverconstrainedError" || err.name === "ConstraintNotSatisfiedError")) {
+          return navigator.mediaDevices.getUserMedia({ video: fallbackConstraints, audio: false });
+        }
+        throw err;
+      })
+      .then(function (stream) {
+        if (token !== camRequestToken) {
+          stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+          return;
+        }
+        camStream = stream;
+        camVideo.srcObject = stream;
+        syncMirror();
+        refreshVideoDevices();
+
+        var markReady = function () {
+          if (token !== camRequestToken || !camStream) return;
+          if (camVideo.videoWidth > 0 && camVideo.videoHeight > 0) {
+            setCamOverlay("ready");
+          }
+        };
+        camVideo.onloadedmetadata = function () {
+          var p = camVideo.play();
+          if (p && typeof p.catch === "function") p.catch(function () {});
+          markReady();
+        };
+        camVideo.oncanplay = markReady;
+        camVideo.onplaying = markReady;
+        if (camVideo.readyState >= 2) markReady();
+      })
+      .catch(function (err) {
+        if (token !== camRequestToken) return;
+        var info = describeCameraError(err);
+        setCamOverlay("error", info[0], info[1]);
+      });
+  }
+
+  function openCamera() {
+    if (!camModal) return;
+    camModal.classList.add("show");
+    document.body.classList.add("cam-open");
+    startCamera(
+      { facingMode: { ideal: camFacing }, width: { ideal: 1280 }, height: { ideal: 960 } },
+      true
+    );
+  }
+
+  function closeCamera() {
+    stopCameraStream();
+    if (camModal) camModal.classList.remove("show");
+    document.body.classList.remove("cam-open");
+  }
+
+  function flipCamera() {
+    var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+    if (!isMobile && camDevices.length > 1) {
+      var idx = camDevices.findIndex(function (d) { return d.deviceId === camDeviceId; });
+      var nextDev = camDevices[(idx + 1) % camDevices.length];
+      if (nextDev && nextDev.deviceId) {
+        camDeviceId = nextDev.deviceId;
+        startCamera(
+          { deviceId: { exact: nextDev.deviceId }, width: { ideal: 1280 }, height: { ideal: 960 } },
+          { facingMode: { ideal: camFacing } }
+        );
+        return;
+      }
+    }
+    camFacing = camFacing === "user" ? "environment" : "user";
+    startCamera(
+      { facingMode: { exact: camFacing }, width: { ideal: 1280 }, height: { ideal: 960 } },
+      { facingMode: { ideal: camFacing }, width: { ideal: 1280 }, height: { ideal: 960 } }
+    );
+  }
+
+  function snapCamera() {
+    if (!camVideo || !camVideo.videoWidth || !camVideo.videoHeight) return;
+    var w = camVideo.videoWidth;
+    var h = camVideo.videoHeight;
+    var canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.drawImage(camVideo, 0, 0, w, h);
+    camSnapBtn.disabled = true;
+
+    canvas.toBlob(function (blob) {
+      closeCamera();
+      if (!blob) {
+        setError("ไม่สามารถบันทึกรูปจากกล้องได้");
+        return;
+      }
+      var captured;
+      var fname = "camera-" + Date.now() + ".jpg";
+      try {
+        captured = new File([blob], fname, { type: "image/jpeg" });
+      } catch (e) {
+        captured = blob;
+        captured.name = fname;
+      }
+      useFile(captured);
+    }, "image/jpeg", 0.92);
+  }
+
+  if (elOpenCamBtn) elOpenCamBtn.addEventListener("click", openCamera);
+  if (elRetakeCamBtn) elRetakeCamBtn.addEventListener("click", openCamera);
+  if (camClose) camClose.addEventListener("click", closeCamera);
+  if (camCancelBtn) camCancelBtn.addEventListener("click", closeCamera);
+  if (camSnapBtn) camSnapBtn.addEventListener("click", snapCamera);
+  if (camFlipBtn) camFlipBtn.addEventListener("click", flipCamera);
+  if (camRetryBtn) camRetryBtn.addEventListener("click", openCamera);
+  if (camModal) {
+    camModal.addEventListener("click", function (e) {
+      if (e.target === camModal) closeCamera();
+    });
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && camModal && camModal.classList.contains("show")) {
+      closeCamera();
+    }
   });
+  window.addEventListener("pagehide", stopCameraStream);
 
   // Drag & drop
   ["dragenter", "dragover"].forEach(function (ev) {
