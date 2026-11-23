@@ -75,18 +75,33 @@ export function PhotoLibrary() {
     [mode],
   );
 
-  const pollIngest = useCallback(async () => {
-    try {
-      const r = await fetch("/api/ingest/dataset", { cache: "no-store" });
-      const s = (await r.json()) as IngestStatus;
-      setIngestStatus(s);
-      if (s.running || !s.last_result) {
-        window.setTimeout(pollIngest, 4000);
+  const [polling, setPolling] = useState(false);
+
+  useEffect(() => {
+    if (!polling) return;
+    let cancelled = false;
+    let timer: number | undefined;
+    const tick = async () => {
+      try {
+        const r = await fetch("/api/ingest/dataset", { cache: "no-store" });
+        const s = (await r.json()) as IngestStatus;
+        if (cancelled) return;
+        setIngestStatus(s);
+        if (s.running || !s.last_result) {
+          timer = window.setTimeout(tick, 4000);
+        } else {
+          setPolling(false);
+        }
+      } catch {
+        if (!cancelled) timer = window.setTimeout(tick, 4000);
       }
-    } catch {
-      window.setTimeout(pollIngest, 4000);
-    }
-  }, []);
+    };
+    void tick();
+    return () => {
+      cancelled = true;
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [polling]);
 
   const run = async () => {
     if (running) return;
@@ -105,7 +120,7 @@ export function PhotoLibrary() {
         const d = (await res.json()) as { ok: boolean; message?: string; error?: string };
         if (!d.ok) throw new Error(d.error ?? "Index JSON ไม่สำเร็จ");
         acc.push({ name: jsonFile.name, ok: true, detail: d.message ?? "started" });
-        pollIngest();
+        setPolling(true);
       } else {
         if (!photos.length) throw new Error("กรุณาเลือกรูปภาพก่อน");
         setProgress({ done: 0, total: photos.length });

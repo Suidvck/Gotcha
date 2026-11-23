@@ -1,6 +1,19 @@
 import type { Metadata, Viewport } from "next";
+import { Inter, Noto_Sans_Thai } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const notoThai = Noto_Sans_Thai({
+  subsets: ["thai"],
+  variable: "--font-noto-thai",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Gotcha — Face Search",
@@ -16,15 +29,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="th">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="th" className={`${inter.variable} ${notoThai.variable}`}>
       <body className="min-h-dvh bg-[#05070b] text-slate-50 antialiased selection:bg-blue-500/30 selection:text-white">
         {children}
       </body>

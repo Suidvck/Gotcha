@@ -13,7 +13,8 @@ BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO_ROOT = os.path.dirname(BACKEND_DIR)
 
 DATASET_DIR = os.path.join(REPO_ROOT, "src", "Data Base")
-QDRANT_STORAGE_DIR = os.path.join(BACKEND_DIR, "data", "qdrant_storage")
+QDRANT_STORAGE_DIR = os.getenv("QDRANT_STORAGE_DIR") or os.path.join(BACKEND_DIR, "data", "qdrant_storage")
+LOCAL_PHOTO_DIR = os.getenv("LOCAL_PHOTO_DIR", "")
 
 DATASET_FILENAME = "dataset_facebook-photos-scraper_2026-09-15_12-14-54-739.json"
 

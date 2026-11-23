@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05070b">
-<title>Gotcha — ค้นหาใบหน้าในคลังภาพ</title>
+<title>Gotcha — ค้นหาใบหน้าในเพจโรงเรียน</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -55,7 +55,8 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 
-  body.lb-open { overflow: hidden; }
+  body.lb-open,
+  body.notice-open { overflow: hidden; }
 
   .tabular { font-variant-numeric: tabular-nums; }
 
@@ -1191,6 +1192,112 @@
     .nav a svg { display: none; }
   }
 
+  /* ── Entry Notice Modal ── */
+  .notice-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    padding: 16px;
+    background: rgba(3, 5, 9, 0.78);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    align-items: center;
+    justify-content: center;
+  }
+  .notice-modal.show { display: flex; }
+
+  .notice-dialog {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    padding: 26px 22px 22px;
+    border-radius: 22px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(16, 23, 38, 0.98) 0%, rgba(9, 13, 22, 0.99) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.34);
+    box-shadow:
+      0 28px 80px rgba(0, 0, 0, 0.75),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    animation: noticePop .2s ease-out both;
+  }
+  @keyframes noticePop {
+    from { opacity: 0; transform: translateY(10px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .notice-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--muted);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background .16s, color .16s;
+  }
+  .notice-close:hover { background: rgba(255, 255, 255, 0.14); color: var(--white); }
+  .notice-close svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2.2; }
+
+  .notice-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 14px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    color: var(--ice-soft);
+    background: linear-gradient(145deg, rgba(59, 130, 246, 0.25), rgba(15, 23, 42, 0.85));
+    border: 1px solid rgba(147, 197, 253, 0.35);
+    box-shadow: 0 8px 22px rgba(37, 99, 235, 0.24);
+  }
+  .notice-icon svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+  .notice-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ice-soft);
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    margin-bottom: 12px;
+  }
+
+  .notice-msg {
+    margin: 0 0 20px;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.6;
+    color: var(--white);
+  }
+
+  .notice-ok {
+    width: 100%;
+    min-height: 46px;
+    padding: 0 18px;
+    border: 1px solid rgba(147, 197, 253, 0.45);
+    border-radius: 13px;
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    color: var(--white);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    box-shadow: 0 10px 26px rgba(37, 99, 235, 0.35);
+    transition: transform .12s, filter .16s;
+  }
+  .notice-ok:hover { filter: brightness(1.08); }
+  .notice-ok:active { transform: scale(0.985); }
+
   @media (prefers-reduced-motion: reduce) {
     * { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
     html { scroll-behavior: auto; }
@@ -1202,12 +1309,8 @@
 <div class="topbar-wrap">
   <header class="topbar">
     <a class="brand" href="/">
-      <div class="logo">G</div>
       <div class="brand-text">
-        <span class="brand-name">
-          Gotcha
-          <span class="live-chip tabular" id="liveChip"><i></i><span id="liveText">ตรวจสอบ…</span></span>
-        </span>
+        <span class="brand-name">Gotcha</span>
         <span class="brand-sub">Face Recognition Search</span>
       </div>
     </a>
@@ -1216,14 +1319,13 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         คลังรูป
       </a>
-      <a href="/architecture">สถาปัตยกรรม</a>
     </nav>
   </header>
 </div>
 
 <main class="wrap">
   <section class="hero">
-    <h1>ค้นหาใบหน้าของคุณ<span>ในคลังภาพ</span></h1>
+    <h1>ค้นหาใบหน้าของคุณ<span>ในเพจโรงเรียน</span></h1>
     <p>อัปโหลดหรือถ่ายรูปใบหน้า ระบบ AI จะค้นหารูปทั้งหมดที่ตรงกับคุณทันที</p>
   </section>
 
@@ -1368,6 +1470,28 @@
   ปรับค่า / เปลี่ยนรูป
 </button>
 
+<!-- Entry Notice Modal -->
+<div id="noticeModal" class="notice-modal" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+  <div class="notice-dialog">
+    <button type="button" class="notice-close" id="noticeClose" aria-label="ปิดประกาศ">
+      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+    <div class="notice-icon">
+      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+    </div>
+    <span class="notice-tag">แจ้งเตือน</span>
+    <p class="notice-msg" id="noticeTitle">ต้องการความช่วยเหลือ ขอร้องครูวรพลให้ Export รูปออกมาจากเพจให้หน่อย</p>
+    <button type="button" class="notice-ok" id="noticeOk">รับทราบ</button>
+  </div>
+</div>
+
 <!-- Swipeable Lightbox -->
 <div id="lightbox" role="dialog" aria-modal="true" aria-label="ดูรูปขนาดเต็ม">
   <div class="lb-top">
@@ -1442,8 +1566,6 @@
   var elFilterTabs = document.getElementById("filterTabs");
   var elResults = document.getElementById("results");
   var elBanner = document.getElementById("offlineBanner");
-  var elLiveChip = document.getElementById("liveChip");
-  var elLiveText = document.getElementById("liveText");
   var elTopFab = document.getElementById("topFab");
 
   var lb = document.getElementById("lightbox");
@@ -1512,10 +1634,6 @@
 
   function showOffline(on) {
     elBanner.classList.toggle("show", !!on);
-    if (on) {
-      elLiveChip.className = "live-chip offline";
-      elLiveText.textContent = "ปิดระบบ";
-    }
     if (!on) setError("");
   }
 
@@ -1711,12 +1829,6 @@
     bFaces.textContent = String(data.facesDetected || 0);
     elSummary.appendChild(bFaces);
     elSummary.appendChild(document.createTextNode(" ใบหน้า" + (sec ? " · " + sec : "")));
-    if (data.model) {
-      var modelPill = document.createElement("span");
-      modelPill.className = "pill";
-      modelPill.textContent = String(data.model);
-      elSummary.appendChild(modelPill);
-    }
 
     if (!allMatches.length) {
       elFilterTabs.innerHTML = "";
@@ -1993,16 +2105,43 @@
 
   syncSliderUI();
 
+  // ── Entry Notice Modal ────────────────────────────────────────────────
+  var noticeModal = document.getElementById("noticeModal");
+  var noticeOk = document.getElementById("noticeOk");
+  var noticeClose = document.getElementById("noticeClose");
+
+  function openNotice() {
+    if (!noticeModal) return;
+    noticeModal.classList.add("show");
+    document.body.classList.add("notice-open");
+    if (noticeOk) noticeOk.focus();
+  }
+
+  function closeNotice() {
+    if (!noticeModal) return;
+    noticeModal.classList.remove("show");
+    document.body.classList.remove("notice-open");
+  }
+
+  if (noticeOk) noticeOk.addEventListener("click", closeNotice);
+  if (noticeClose) noticeClose.addEventListener("click", closeNotice);
+  if (noticeModal) {
+    noticeModal.addEventListener("click", function (e) {
+      if (e.target === noticeModal) closeNotice();
+    });
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && noticeModal && noticeModal.classList.contains("show")) {
+      closeNotice();
+    }
+  });
+  openNotice();
+
   fetch("/api/backend-status", { method: "GET" })
     .then(function (r) { return r.json().catch(function () { return {}; }); })
     .then(function (d) {
       if (d && d.ok) {
         showOffline(false);
-        elLiveChip.className = "live-chip online";
-        var count = typeof d.vectors === "number" && d.vectors > 0
-          ? d.vectors.toLocaleString("en-US") + " หน้า"
-          : "พร้อมใช้งาน";
-        elLiveText.textContent = count;
       } else {
         showOffline(true);
       }

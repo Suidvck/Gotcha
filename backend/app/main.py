@@ -11,25 +11,57 @@ Endpoints
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+import urllib.parse
 import uuid
 from typing import Optional
 
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 
 from .config import settings
 from .face_engine import cosine_to_percent, primary_face, detect_faces
-from .paths import BACKEND_DIR, default_dataset_file
+from .paths import BACKEND_DIR, LOCAL_PHOTO_DIR, default_dataset_file
 from .vector_store import VectorStore
+
+_IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".tif", ".tiff"}
+_SAFE_LOCAL_NAME = re.compile(r"^[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp|gif|bmp|tif|tiff)$", re.IGNORECASE)
+
+
+def _local_photo_name(image_url: str) -> str | None:
+    if not LOCAL_PHOTO_DIR or not image_url:
+        return None
+    if image_url.startswith("/api/local-photo/"):
+        candidate = image_url.rsplit("/", 1)[-1]
+        if _SAFE_LOCAL_NAME.match(candidate) and os.path.isfile(os.path.join(LOCAL_PHOTO_DIR, candidate)):
+            return candidate
+        return None
+    digest = hashlib.sha1(image_url.encode("utf-8")).hexdigest()[:20]
+    ext = os.path.splitext(urllib.parse.urlparse(image_url).path)[1].lower()
+    if ext not in _IMAGE_EXTS:
+        ext = ".jpg"
+    candidate = digest + ext
+    if os.path.isfile(os.path.join(LOCAL_PHOTO_DIR, candidate)):
+        return candidate
+    return None
+
+
+def _resolve_image_url(image_url: str) -> str:
+    local_name = _local_photo_name(image_url)
+    if local_name:
+        return f"/api/local-photo/{local_name}"
+    return image_url
 
 app = FastAPI(title="Gotcha Face Service", version="0.1.0")
 app.add_middleware(
@@ -108,6 +140,17 @@ def health():
         raise HTTPException(503, {"ok": False, "error": str(exc)})
 
 
+@app.get("/api/local-photo/{filename}")
+def get_local_photo(filename: str):
+    if not LOCAL_PHOTO_DIR or not _SAFE_LOCAL_NAME.match(filename):
+        raise HTTPException(404, {"ok": False, "error": "not found"})
+    base = pathlib.Path(LOCAL_PHOTO_DIR).resolve()
+    target = (base / filename).resolve()
+    if target.parent != base or not target.is_file():
+        raise HTTPException(404, {"ok": False, "error": "not found"})
+    return FileResponse(target, headers={"Cache-Control": "public, max-age=86400"})
+
+
 @app.post("/api/search-face", response_model=SearchFaceResponse, dependencies=[Depends(require_api_key)])
 async def search_face(
     file: UploadFile = File(...),
@@ -148,7 +191,7 @@ async def search_face(
             continue
         best[pid] = FaceMatch(
             photoId=pid,
-            imageUrl=p.get("image_url", ""),
+            imageUrl=_resolve_image_url(p.get("image_url", "")),
             postUrl=p.get("post_url", ""),
             caption=p.get("caption"),
             postedAt=p.get("posted_at"),
@@ -183,13 +226,22 @@ async def index_photo(
 
     faces = detect_faces(data)
     photo_id = str(uuid.uuid4())
+    resolved_image_url = image_url or ""
+    if not resolved_image_url and LOCAL_PHOTO_DIR and os.path.isdir(LOCAL_PHOTO_DIR):
+        ext = os.path.splitext(file.filename or "")[1].lower()
+        if ext not in _IMAGE_EXTS:
+            ext = ".jpg"
+        local_filename = f"{photo_id.replace('-', '')[:20]}{ext}"
+        with open(os.path.join(LOCAL_PHOTO_DIR, local_filename), "wb") as out_f:
+            out_f.write(data)
+        resolved_image_url = f"/api/local-photo/{local_filename}"
 
     points = []
     for i, f in enumerate(faces):
         payload = {
             "photo_id": photo_id,
             "page_id": None,
-            "image_url": image_url or "",
+            "image_url": resolved_image_url,
             "post_url": post_url or "",
             "caption": (caption or "")[:200],
             "bbox": list(f.bbox),
@@ -204,7 +256,7 @@ async def index_photo(
     return IndexPhotoResponse(
         facesIndexed=len(points),
         photoId=photo_id,
-        imageUrl=image_url,
+        imageUrl=resolved_image_url or None,
     )
 
 
