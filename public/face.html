@@ -241,6 +241,28 @@
     color: var(--muted);
   }
 
+  .hero-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 12px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fde68a;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+  }
+  .hero-note i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.8);
+    flex-shrink: 0;
+  }
+
   /* ── Offline Banner ── */
   .banner {
     display: none;
@@ -1275,11 +1297,19 @@
   }
 
   .notice-msg {
-    margin: 0 0 20px;
+    margin: 0 0 10px;
     font-size: 17px;
     font-weight: 700;
     line-height: 1.6;
     color: var(--white);
+  }
+
+  .notice-sub {
+    margin: 0 0 20px;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #fde68a;
   }
 
   .notice-ok {
@@ -1520,6 +1550,7 @@
   <section class="hero">
     <h1>ค้นหาใบหน้าของคุณ<span>ในเพจโรงเรียน</span></h1>
     <p>อัปโหลดหรือถ่ายรูปใบหน้า ระบบ AI จะค้นหารูปทั้งหมดที่ตรงกับคุณทันที</p>
+    <div class="hero-note"><i></i>ตอนนี้รูปมีแค่บางส่วนเท่านั้น</div>
   </section>
 
   <div class="banner" id="offlineBanner" role="status">
@@ -1680,6 +1711,7 @@
     </div>
     <span class="notice-tag">แจ้งเตือน</span>
     <p class="notice-msg" id="noticeTitle">ต้องการความช่วยเหลือ ขอร้องครูวรพลให้ Export รูปออกมาจากเพจให้หน่อย</p>
+    <p class="notice-sub">ตอนนี้รูปมีแค่บางส่วนเท่านั้น</p>
     <button type="button" class="notice-ok" id="noticeOk">รับทราบ</button>
   </div>
 </div>
