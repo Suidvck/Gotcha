@@ -26,25 +26,61 @@ import uuid
 from typing import Optional
 
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 
 from .config import settings
-from .face_engine import cosine_to_percent, primary_face, detect_faces
+from .face_engine import cosine_to_percent, primary_face, detect_faces, _app
 from .paths import BACKEND_DIR, LOCAL_PHOTO_DIR, default_dataset_file
 from .vector_store import VectorStore
 
 _IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".tif", ".tiff"}
 _SAFE_LOCAL_NAME = re.compile(r"^[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp|gif|bmp|tif|tiff)$", re.IGNORECASE)
+_LOCAL_PHOTO_TTL = 300.0
+_local_photo_lock = threading.Lock()
+_local_photo_set: set[str] | None = None
+_local_photo_loaded_at = 0.0
+
+
+def _get_local_photo_set(force: bool = False) -> set[str]:
+    global _local_photo_set, _local_photo_loaded_at
+    if not LOCAL_PHOTO_DIR:
+        return set()
+    now = time.monotonic()
+    if not force and _local_photo_set is not None and (now - _local_photo_loaded_at) < _LOCAL_PHOTO_TTL:
+        return _local_photo_set
+    with _local_photo_lock:
+        now = time.monotonic()
+        if not force and _local_photo_set is not None and (now - _local_photo_loaded_at) < _LOCAL_PHOTO_TTL:
+            return _local_photo_set
+        names: set[str] = set()
+        try:
+            with os.scandir(LOCAL_PHOTO_DIR) as it:
+                for entry in it:
+                    if entry.is_file():
+                        names.add(entry.name)
+        except OSError:
+            return _local_photo_set or set()
+        _local_photo_set = names
+        _local_photo_loaded_at = time.monotonic()
+        return names
+
+
+def _add_local_photo_name(filename: str) -> None:
+    with _local_photo_lock:
+        if _local_photo_set is not None:
+            _local_photo_set.add(filename)
 
 
 def _local_photo_name(image_url: str) -> str | None:
     if not LOCAL_PHOTO_DIR or not image_url:
         return None
+    photos = _get_local_photo_set()
     if image_url.startswith("/api/local-photo/"):
         candidate = image_url.rsplit("/", 1)[-1]
-        if _SAFE_LOCAL_NAME.match(candidate) and os.path.isfile(os.path.join(LOCAL_PHOTO_DIR, candidate)):
+        if _SAFE_LOCAL_NAME.match(candidate) and candidate in photos:
             return candidate
         return None
     digest = hashlib.sha1(image_url.encode("utf-8")).hexdigest()[:20]
@@ -52,7 +88,7 @@ def _local_photo_name(image_url: str) -> str | None:
     if ext not in _IMAGE_EXTS:
         ext = ".jpg"
     candidate = digest + ext
-    if os.path.isfile(os.path.join(LOCAL_PHOTO_DIR, candidate)):
+    if candidate in photos:
         return candidate
     return None
 
@@ -130,6 +166,11 @@ def require_api_key(x_api_key: Optional[str] = Header(default=None)) -> None:
 @app.on_event("startup")
 def _startup() -> None:
     store.ensure_collection()
+    _get_local_photo_set(force=True)
+    try:
+        _app()
+    except Exception:
+        pass
 
 
 @app.get("/health")
@@ -148,23 +189,17 @@ def get_local_photo(filename: str):
     target = (base / filename).resolve()
     if target.parent != base or not target.is_file():
         raise HTTPException(404, {"ok": False, "error": "not found"})
+    _add_local_photo_name(filename)
     return FileResponse(target, headers={"Cache-Control": "public, max-age=86400"})
 
 
-@app.post("/api/search-face", response_model=SearchFaceResponse, dependencies=[Depends(require_api_key)])
-async def search_face(
-    file: UploadFile = File(...),
-    top_k: int = Form(1000),
-    page_id: Optional[str] = Form(None),
-    min_similarity: Optional[float] = Form(None),
-):
+def _run_search_face(
+    data: bytes,
+    top_k: int,
+    page_id: Optional[str],
+    min_similarity: Optional[float],
+) -> SearchFaceResponse:
     started = time.perf_counter()
-
-    if file.content_type not in {"image/jpeg", "image/png", "image/webp"} and not (file.content_type or "").startswith("image/"):
-        raise HTTPException(415, {"ok": False, "error": "รองรับเฉพาะไฟล์ภาพเท่านั้น (JPG, PNG, WEBP, BMP, GIF, TIFF, …)"})
-    data = await file.read()
-    if len(data) > settings.max_upload_mb * 1024 * 1024:
-        raise HTTPException(413, {"ok": False, "error": f"ไฟล์ใหญ่เกิน {settings.max_upload_mb}MB"})
 
     # 1) detect + embed
     face, n_faces = primary_face(data)
@@ -180,16 +215,20 @@ async def search_face(
         min_score=min_score,
     )
 
-    # 3) de-dup per photo, keep best face, map score -> %
-    best: dict[str, FaceMatch] = {}
+    # 3) de-dup per photo before resolving local URLs, keep best face, map score -> %
+    best: dict[str, tuple[float, dict, float]] = {}
     for h in hits:
         p = h.payload or {}
         pid = str(p.get("photo_id"))
         raw = float(h.score)
         pct = cosine_to_percent(raw)
-        if pid in best and best[pid].similarity >= pct:
+        if pid in best and best[pid][0] >= pct:
             continue
-        best[pid] = FaceMatch(
+        best[pid] = (pct, p, raw)
+
+    ordered = sorted(best.items(), key=lambda kv: kv[1][0], reverse=True)[:top_k]
+    matches = [
+        FaceMatch(
             photoId=pid,
             imageUrl=_resolve_image_url(p.get("image_url", "")),
             postUrl=p.get("post_url", ""),
@@ -200,7 +239,8 @@ async def search_face(
             isMatch=bool(raw >= min_score),
             bbox=p.get("bbox"),
         )
-    matches = sorted(best.values(), key=lambda m: m.similarity, reverse=True)[:top_k]
+        for pid, (pct, p, raw) in ordered
+    ]
 
     return SearchFaceResponse(
         facesDetected=n_faces,
@@ -211,12 +251,12 @@ async def search_face(
     )
 
 
-@app.post("/api/index-photo", response_model=IndexPhotoResponse, dependencies=[Depends(require_api_key)])
-async def index_photo(
+@app.post("/api/search-face", response_model=SearchFaceResponse, dependencies=[Depends(require_api_key)])
+async def search_face(
     file: UploadFile = File(...),
-    image_url: Optional[str] = Form(None),
-    post_url: Optional[str] = Form(None),
-    caption: Optional[str] = Form(None),
+    top_k: int = Form(1000),
+    page_id: Optional[str] = Form(None),
+    min_similarity: Optional[float] = Form(None),
 ):
     if file.content_type not in {"image/jpeg", "image/png", "image/webp"} and not (file.content_type or "").startswith("image/"):
         raise HTTPException(415, {"ok": False, "error": "รองรับเฉพาะไฟล์ภาพเท่านั้น (JPG, PNG, WEBP, BMP, GIF, TIFF, …)"})
@@ -224,16 +264,27 @@ async def index_photo(
     if len(data) > settings.max_upload_mb * 1024 * 1024:
         raise HTTPException(413, {"ok": False, "error": f"ไฟล์ใหญ่เกิน {settings.max_upload_mb}MB"})
 
+    return await run_in_threadpool(_run_search_face, data, top_k, page_id, min_similarity)
+
+
+def _run_index_photo(
+    data: bytes,
+    filename: Optional[str],
+    image_url: Optional[str],
+    post_url: Optional[str],
+    caption: Optional[str],
+) -> IndexPhotoResponse:
     faces = detect_faces(data)
     photo_id = str(uuid.uuid4())
     resolved_image_url = image_url or ""
     if not resolved_image_url and LOCAL_PHOTO_DIR and os.path.isdir(LOCAL_PHOTO_DIR):
-        ext = os.path.splitext(file.filename or "")[1].lower()
+        ext = os.path.splitext(filename or "")[1].lower()
         if ext not in _IMAGE_EXTS:
             ext = ".jpg"
         local_filename = f"{photo_id.replace('-', '')[:20]}{ext}"
         with open(os.path.join(LOCAL_PHOTO_DIR, local_filename), "wb") as out_f:
             out_f.write(data)
+        _add_local_photo_name(local_filename)
         resolved_image_url = f"/api/local-photo/{local_filename}"
 
     points = []
@@ -258,6 +309,22 @@ async def index_photo(
         photoId=photo_id,
         imageUrl=resolved_image_url or None,
     )
+
+
+@app.post("/api/index-photo", response_model=IndexPhotoResponse, dependencies=[Depends(require_api_key)])
+async def index_photo(
+    file: UploadFile = File(...),
+    image_url: Optional[str] = Form(None),
+    post_url: Optional[str] = Form(None),
+    caption: Optional[str] = Form(None),
+):
+    if file.content_type not in {"image/jpeg", "image/png", "image/webp"} and not (file.content_type or "").startswith("image/"):
+        raise HTTPException(415, {"ok": False, "error": "รองรับเฉพาะไฟล์ภาพเท่านั้น (JPG, PNG, WEBP, BMP, GIF, TIFF, …)"})
+    data = await file.read()
+    if len(data) > settings.max_upload_mb * 1024 * 1024:
+        raise HTTPException(413, {"ok": False, "error": f"ไฟล์ใหญ่เกิน {settings.max_upload_mb}MB"})
+
+    return await run_in_threadpool(_run_index_photo, data, file.filename, image_url, post_url, caption)
 
 
 # ── JSON dataset ingestion (uploadable) ──────────────────────────────────────

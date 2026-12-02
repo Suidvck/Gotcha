@@ -1662,7 +1662,7 @@
       </div>
     </div>
 
-    <button class="search" id="searchBtn" type="submit" disabled>
+    <button class="search" id="searchBtn" type="submit">
       <span class="spin"></span>
       <svg class="btn-ico" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="11" cy="11" r="8"/>
@@ -1868,38 +1868,59 @@
   var visibleMatches = [];
   var lbIndex = -1;
   var busy = false;
+  var preparing = false;
+  var pendingSearch = false;
   var debounceTimer = null;
   var LIVE_INTERVAL = 2500;
   var lastSearchAt = 0;
 
   function compressImage(file, done) {
-    var maxDim = 1600;
-    var url = URL.createObjectURL(file);
-    var img = new Image();
-    img.onload = function () {
-      var w = img.naturalWidth || img.width;
-      var h = img.naturalHeight || img.height;
-      var scale = Math.min(1, maxDim / Math.max(w, h));
-      var cw = Math.round(w * scale), ch = Math.round(h * scale);
-      var canvas = document.createElement("canvas");
-      canvas.width = cw;
-      canvas.height = ch;
-      var ctx = canvas.getContext("2d");
-      if (!ctx) { URL.revokeObjectURL(url); done(null, null); return; }
-      ctx.drawImage(img, 0, 0, cw, ch);
-      var name = (file.name || "photo").replace(/\.[^.]+$/, "") + ".jpg";
-      try {
-        canvas.toBlob(function (blob) {
-          URL.revokeObjectURL(url);
-          done(blob || null, name);
-        }, "image/jpeg", 0.85);
-      } catch (e) {
-        URL.revokeObjectURL(url);
-        done(null, null);
-      }
-    };
-    img.onerror = function () { URL.revokeObjectURL(url); done(null, null); };
-    img.src = url;
+    var finished = false;
+    var timer = null;
+    var url = null;
+    function finish(blob, name) {
+      if (finished) return;
+      finished = true;
+      if (timer) { clearTimeout(timer); timer = null; }
+      if (url) { try { URL.revokeObjectURL(url); } catch (e) {} url = null; }
+      done(blob, name);
+    }
+
+    timer = setTimeout(function () { finish(null, null); }, 4000);
+
+    try {
+      var maxDim = 1600;
+      url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var w = img.naturalWidth || img.width;
+        var h = img.naturalHeight || img.height;
+        if (!w || !h) { finish(null, null); return; }
+        var scale = Math.min(1, maxDim / Math.max(w, h));
+        var cw = Math.max(1, Math.round(w * scale));
+        var ch = Math.max(1, Math.round(h * scale));
+        var canvas = document.createElement("canvas");
+        canvas.width = cw;
+        canvas.height = ch;
+        var ctx = canvas.getContext("2d");
+        if (!ctx) { finish(null, null); return; }
+        ctx.drawImage(img, 0, 0, cw, ch);
+        var name = (file.name || "photo").replace(/\.[^.]+$/, "") + ".jpg";
+        try {
+          if (typeof canvas.toBlob === "function") {
+            canvas.toBlob(function (blob) { finish(blob || null, name); }, "image/jpeg", 0.85);
+          } else {
+            finish(null, null);
+          }
+        } catch (e) {
+          finish(null, null);
+        }
+      };
+      img.onerror = function () { finish(null, null); };
+      img.src = url;
+    } catch (e) {
+      finish(null, null);
+    }
   }
 
   function setError(msg) {
@@ -1918,7 +1939,7 @@
 
   function setBusy(on) {
     busy = on;
-    elBtn.disabled = on || !currentFile;
+    elBtn.disabled = !!on;
     elBtn.classList.toggle("busy", on);
     elBtnLabel.textContent = on ? "กำลังวิเคราะห์ใบหน้า…" : "ค้นหาใบหน้า";
     elPreviewCard.classList.toggle("busy", on);
@@ -1973,12 +1994,13 @@
     uploadBlob = null;
     uploadName = null;
     lastResult = null;
+    preparing = false;
+    pendingSearch = false;
     if (previewUrl) { try { URL.revokeObjectURL(previewUrl); } catch (e) {} previewUrl = null; }
     elPreview.removeAttribute("src");
     elFile.value = "";
     elForm.classList.remove("has-file");
-    elPreviewCard.classList.remove("busy");
-    elBtn.disabled = true;
+    setBusy(false);
     setError("");
     setStatus("");
     clearResults();
@@ -1993,11 +2015,18 @@
     currentFile = f;
     uploadBlob = null;
     uploadName = f.name || "photo.jpg";
-    elBtn.disabled = true;
+    preparing = true;
+    pendingSearch = false;
+    elBtn.disabled = false;
 
     if (previewUrl) { try { URL.revokeObjectURL(previewUrl); } catch (e) {} }
-    previewUrl = URL.createObjectURL(f);
-    elPreview.src = previewUrl;
+    try {
+      previewUrl = URL.createObjectURL(f);
+      elPreview.src = previewUrl;
+    } catch (e) {
+      previewUrl = null;
+      elPreview.removeAttribute("src");
+    }
     elForm.classList.add("has-file");
     elPreviewCard.classList.remove("busy");
     elReadyDot.className = "ready-dot prep";
@@ -2007,11 +2036,15 @@
 
     compressImage(f, function (blob, name) {
       if (currentFile !== f) return;
+      preparing = false;
       uploadBlob = blob;
       uploadName = name || uploadName;
-      elBtn.disabled = false;
       elReadyDot.className = "ready-dot";
       elPreviewName.textContent = uploadName;
+      if (pendingSearch) {
+        pendingSearch = false;
+        doSearch(false);
+      }
     });
   }
 
@@ -2467,6 +2500,17 @@
 
   function doSearch(isLive) {
     if (!currentFile || busy) return;
+    if (preparing) {
+      pendingSearch = true;
+      setBusy(true);
+      setStatus("กำลังเตรียมรูปภาพสำหรับค้นหา…");
+      return;
+    }
+    var fileToSend = uploadBlob || currentFile;
+    if (fileToSend && fileToSend.size > 4.2 * 1024 * 1024) {
+      setError("ไฟล์รูปใหญ่เกิน 4MB กรุณาลองเลือกรูป JPG/PNG ที่มีขนาดเล็กลง หรือถ่ายรูปด้วยกล้องแทน");
+      return;
+    }
     if (isLive) {
       var now = Date.now();
       var since = now - lastSearchAt;
@@ -2484,15 +2528,32 @@
     skeletons();
 
     var fd = new FormData();
-    fd.append("file", uploadBlob || currentFile, uploadName || currentFile.name);
+    fd.append("file", fileToSend, uploadName || currentFile.name || "photo.jpg");
     fd.append("top_k", "1000");
     fd.append("min_similarity", String(elSim.value));
 
-    fetch("/api/search-face", { method: "POST", body: fd })
-      .then(function (res) { return res.json(); })
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    var reqTimer = ctrl ? setTimeout(function () { ctrl.abort(); }, 55000) : null;
+
+    fetch("/api/search-face", ctrl ? { method: "POST", body: fd, signal: ctrl.signal } : { method: "POST", body: fd })
+      .then(function (res) {
+        return res.text().then(function (txt) {
+          var data = null;
+          try { data = txt ? JSON.parse(txt) : null; } catch (e) {}
+          if (!data) {
+            if (res.status === 413) throw new Error("รูปภาพมีขนาดใหญ่เกิน 4MB กรุณาลองเลือกรูปที่เล็กลง");
+            if (res.status >= 500) {
+              showOffline(true);
+              throw new Error("เซิร์ฟเวอร์ตอบสนองช้าหรือปิดชั่วคราว กรุณาลองกดค้นหาอีกครั้ง");
+            }
+            throw new Error("ค้นหาไม่สำเร็จ (HTTP " + res.status + ")");
+          }
+          return data;
+        });
+      })
       .then(function (data) {
         if (!data || !data.ok) {
-          if (data && data.offline) { showOffline(true); throw new Error("ระบบค้นหาปิดใช้งานชั่วคราว"); }
+          if (data && data.offline) { showOffline(true); throw new Error("ระบบค้นหาปิดใช้งานชั่วคราว หรือใช้เวลานานเกินกำหนด"); }
           throw new Error((data && data.error) ? data.error : "ค้นหาไม่สำเร็จ");
         }
         showOffline(false);
@@ -2503,15 +2564,28 @@
       .catch(function (err) {
         clearResults();
         elResultsHead.classList.remove("show");
-        setError(err && err.message ? err.message : "เกิดข้อผิดพลาด");
+        if (err && err.name === "AbortError") {
+          setError("การค้นหาใช้เวลานานเกินกำหนด กรุณากดค้นหาใหม่อีกครั้ง");
+        } else {
+          setError(err && err.message ? err.message : "เกิดข้อผิดพลาด");
+        }
         setStatus("");
       })
-      .then(function () { setBusy(false); });
+      .then(function () {
+        if (reqTimer) clearTimeout(reqTimer);
+        setBusy(false);
+      });
   }
 
   elForm.addEventListener("submit", function (e) {
     e.preventDefault();
-    if (!currentFile) { setError("กรุณาเลือกรูปภาพใบหน้าก่อน"); return; }
+    if (!currentFile) {
+      setError("กรุณาเลือกรูปภาพ หรือถ่ายรูปใบหน้าก่อนกดค้นหา");
+      if (elDrop) {
+        elDrop.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      return;
+    }
     doSearch(false);
   });
 

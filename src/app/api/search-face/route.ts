@@ -6,6 +6,7 @@ import type { SearchFaceResponse, SearchFaceError } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 const MAX_BYTES = 8 * 1024 * 1024;
 const PASS_THROUGH = ["image/jpeg", "image/png", "image/webp"];
@@ -44,7 +45,7 @@ export async function POST(req: NextRequest) {
           method: "POST",
           body: upstream,
           headers: process.env.FACE_API_KEY ? { "x-api-key": process.env.FACE_API_KEY } : {},
-          signal: AbortSignal.timeout(30000),
+          signal: AbortSignal.timeout(55000),
         });
       } catch (err) {
         console.error("[search-face] backend unreachable", err);
